@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试 API 调用</title>
+</head>
+<body>
+    <h1>测试 /api/analysis/run</h1>
+    <button onclick="testAPI()">点击测试 API</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在请求...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/analysis/run');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                console.log('API Response:', data);
+            } catch (error) {
+                resultDiv.innerHTML = '<p style="color:red">错误：' + error.message + '</p>';
+                console.error('API Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

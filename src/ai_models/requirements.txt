@@ -1,0 +1,27 @@
+# AI 模型依赖
+
+# 深度学习框架
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# 数据处理
+pandas>=1.5.0
+numpy>=1.23.0
+scikit-learn>=1.0.0
+
+# 技术指标
+ta>=0.10.0
+# TA-Lib>=0.4.0  # 需要编译安装，可选
+
+# 强化学习（可选）
+# stable-baselines3>=2.0.0
+# gymnasium>=0.28.0
+
+# 可视化
+matplotlib>=3.6.0
+plotly>=5.11.0
+
+# 其他工具
+tqdm>=4.64.0
+loguru>=0.7.0

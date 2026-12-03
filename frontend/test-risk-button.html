@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风控按钮测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .log {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+        .toast.info { background: #3498db; }
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 风控按钮功能测试</h1>
+    
+    <div class="test-section">
+        <h2>测试 1: Toast 提示功能</h2>
+        <button onclick="testToast()">测试 Toast</button>
+        <div id="toastLog" class="log">等待测试...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试 2: 保存风控配置</h2>
+        <button id="testSaveBtn" onclick="testSaveConfig()">保存风控参数</button>
+        <div id="saveLog" class="log">等待测试...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试 3: 检查文件版本</h2>
+        <button onclick="checkVersion()">检查版本</button>
+        <div id="versionLog" class="log">等待检查...</div>
+    </div>
+    
+    <script>
+        // Toast 函数
+        function showToast(message, type = 'info', duration = 3000) {
+            console.log('🔔 Toast:', message, type);
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, duration);
+            
+            return toast;
+        }
+        
+        // 测试 Toast
+        function testToast() {
+            const log = document.getElementById('toastLog');
+            log.textContent = '开始测试 Toast...\n';
+            
+            showToast('✅ 成功提示', 'success');
+            log.textContent += '✓ 成功提示已显示\n';
+            
+            setTimeout(() => {
+                showToast('ℹ️ 信息提示', 'info');
+                log.textContent += '✓ 信息提示已显示\n';
+            }, 1000);
+            
+            setTimeout(() => {
+                showToast('❌ 错误提示', 'error');
+                log.textContent += '✓ 错误提示已显示\n';
+            }, 2000);
+        }
+        
+        // 测试保存配置
+        async function testSaveConfig() {
+            const btn = document.getElementById('testSaveBtn');
+            const log = document.getElementById('saveLog');
+            
+            log.textContent = '🖱️ 按钮被点击\n';
+            console.log('🖱️ 保存按钮被点击');
+            
+            // 禁用按钮
+            btn.disabled = true;
+            btn.textContent = '保存中...';
+            log.textContent += '⏳ 按钮已禁用，显示"保存中..."\n';
+            
+            try {
+                // 显示加载提示
+                showToast('正在保存风控参数...', 'info');
+                log.textContent += '📤 显示 Toast: "正在保存风控参数..."\n';
+                
+                // 收集配置
+                const config = {
+                    dynamic_stop_loss: {
+                        enabled: true,
+                        atr_multiplier_sl: 2.0,
+                        min_stop_loss_points: 600,
+                        max_stop_loss_points: 2000,
+                        risk_reward_ratio: 2.0
+                    },
+                    trailing_stop: {
+                        enabled: true,
+                        activation_points: 400,
+                        trailing_distance_points: 250,
+                        step_size_points: 50
+                    },
+                    partial_take_profit: {
+                        enabled: true,
+                        check_interval: 10,
+                        levels: [
+                            { level: 1, profit_points: 600, close_percentage: 50, move_sl_to_breakeven: true },
+                            { level: 2, profit_points: 1200, close_percentage: 30, trail_remaining: true },
+                            { level: 3, close_percentage: 20, use_trailing_stop: true }
+                        ]
+                    }
+                };
+                
+                log.textContent += '📦 配置数据准备完成\n';
+                console.log('📤 发送配置:', JSON.stringify(config, null, 2));
+                
+                // 发送请求
+                const response = await fetch('/api/config/risk', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ config })
+                });
+                
+                log.textContent += '📡 API 请求已发送\n';
+                
+                const data = await response.json();
+                log.textContent += '📥 收到响应: ' + JSON.stringify(data, null, 2) + '\n';
+                console.log('📥 收到响应:', data);
+                
+                if (data.success) {
+                    showToast('✅ 风控参数保存成功！重启系统后生效', 'success', 5000);
+                    log.textContent += '✅ 显示成功 Toast\n';
+                } else {
+                    showToast('❌ 保存失败: ' + (data.error || '未知错误'), 'error', 5000);
+                    log.textContent += '❌ 显示错误 Toast\n';
+                }
+                
+            } catch (error) {
+                console.error('❌ 保存失败:', error);
+                showToast('❌ 保存失败: ' + error.message, 'error', 5000);
+                log.textContent += '❌ 异常: ' + error.message + '\n';
+            } finally {
+                // 恢复按钮
+                btn.disabled = false;
+                btn.textContent = '保存风控参数';
+                log.textContent += '🔄 按钮已恢复\n';
+            }
+        }
+        
+        // 检查版本
+        function checkVersion() {
+            const log = document.getElementById('versionLog');
+            
+            // 检查 CSS
+            const cssLinks = document.querySelectorAll('link[rel="stylesheet"]');
+            let cssVersion = '未找到';
+            cssLinks.forEach(link => {
+                if (link.href.includes('style.css')) {
+                    cssVersion = link.href;
+                }
+            });
+            
+            // 检查 JS
+            const jsScripts = document.querySelectorAll('script[src]');
+            let jsVersion = '未找到';
+            jsScripts.forEach(script => {
+                if (script.src.includes('app.js')) {
+                    jsVersion = script.src;
+                }
+            });
+            
+            log.textContent = `CSS 版本: ${cssVersion}\nJS 版本: ${jsVersion}\n`;
+            log.textContent += `\n当前时间: ${new Date().toLocaleString()}\n`;
+            log.textContent += `User Agent: ${navigator.userAgent}\n`;
+        }
+        
+        // 页面加载时自动检查
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ 页面加载完成');
+            checkVersion();
+        });
+    </script>
+</body>
+</html>

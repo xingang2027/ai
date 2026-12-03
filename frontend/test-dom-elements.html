@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端DOM诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .check-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .warning { color: #fbbf24; }
+        pre {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 前端 DOM 元素诊断</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        // 需要检查的元素列表
+        const elementsToCheck = [
+            'latestDecisionContainer',
+            'decisionIndicator',
+            'decisionConfidence',
+            'decisionPosition',
+            'reasoningText',
+            'agentGridContainer',
+            'noSignalDetails',
+            'noSignalReason',
+            'noSignalCauses',
+            'tradeExecutionDetails',
+            'tradeFailureDetails'
+        ];
+        
+        let html = '<h2>元素检查结果:</h2>';
+        
+        elementsToCheck.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                html += `
+                    <div class="check-item success">
+                        ✅ <strong>${id}</strong> - 存在
+                        <br>显示状态: ${el.style.display || '默认'}
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="check-item error">
+                        ❌ <strong>${id}</strong> - 不存在！
+                    </div>
+                `;
+            }
+        });
+        
+        // 模拟API响应并测试显示逻辑
+        html += '<h2>模拟API响应测试:</h2>';
+        
+        const mockResponse = {
+            status: 'no_decision',
+            decision: 'HOLD',
+            confidence: 0.0,
+            position_size: 0.0,
+            reasoning: '多智能体系统未检测到明确的交易机会',
+            agent_signals: {},
+            message: '无明确交易信号'
+        };
+        
+        html += `<pre>${JSON.stringify(mockResponse, null, 2)}</pre>`;
+        
+        // 测试显示函数
+        html += '<h2>测试显示逻辑:</h2>';
+        
+        try {
+            // 模拟 no_decision 处理
+            const latestDecisionContainer = document.getElementById('latestDecisionContainer');
+            if (latestDecisionContainer) {
+                latestDecisionContainer.style.display = 'block';
+                html += '<div class="check-item success">✅ latestDecisionContainer 已设置为 display:block</div>';
+                
+                const indicator = document.getElementById('decisionIndicator');
+                if (indicator) {
+                    indicator.textContent = '⚪ HOLD';
+                    indicator.className = 'decision-indicator hold';
+                    html += '<div class="check-item success">✅ decisionIndicator 已更新为 HOLD</div>';
+                }
+                
+                const confidenceEl = document.getElementById('decisionConfidence');
+                if (confidenceEl) {
+                    confidenceEl.textContent = mockResponse.confidence ? `${(mockResponse.confidence * 100).toFixed(1)}%` : 'N/A';
+                    html += `<div class="check-item success">✅ decisionConfidence 已更新为: ${confidenceEl.textContent}</div>`;
+                }
+                
+                const positionEl = document.getElementById('decisionPosition');
+                if (positionEl) {
+                    positionEl.textContent = '0.00手';
+                    html += '<div class="check-item success">✅ decisionPosition 已更新为: 0.00手</div>';
+                }
+                
+                const reasoningEl = document.getElementById('reasoningText');
+                if (reasoningEl) {
+                    reasoningEl.textContent = mockResponse.reasoning || mockResponse.message;
+                    html += `<div class="check-item success">✅ reasoningText 已更新</div>`;
+                }
+            } else {
+                html += '<div class="check-item error">❌ latestDecisionContainer 不存在，无法显示决策</div>';
+            }
+            
+            // 测试 agent_signals 为空的情况
+            if (mockResponse.agent_signals && Object.keys(mockResponse.agent_signals).length === 0) {
+                html += '<div class="check-item warning">⚠️ agent_signals 为空对象，displayAgentSignals 可能不会显示任何卡片</div>';
+            }
+            
+        } catch (e) {
+            html += `<div class="check-item error">❌ 执行出错: ${e.message}</div>`;
+        }
+        
+        results.innerHTML = html;
+        
+        // 输出到控制台
+        console.log('=== DOM 诊断完成 ===');
+        console.log('检查结果:', elementsToCheck.map(id => ({
+            id: id,
+            exists: !!document.getElementById(id)
+        })));
+    </script>
+</body>
+</html>

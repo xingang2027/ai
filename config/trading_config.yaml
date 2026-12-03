@@ -1,0 +1,146 @@
+# 交易策略配置文件
+# 白龙马 AI 交易系统 - V3.0.0 (V2 智能挂单系统)
+# 作者：AI Trading System
+
+# ================== 基础策略配置 ==================
+trading:
+  # 订单类型：
+  # - 'market' = 市价单（立即成交）
+  # - 'limit' = 限价单（挂单）
+  # - 'smart_pending' = 智能挂单（V2 系统，推荐）
+  # - 'mixed' = 混合模式（市价 + 智能挂单）
+  order_type: "smart_pending"  # 使用智能挂单系统（V2）
+  
+  # 入场模式：
+  # - 'instant' = 立即入场（市价单）
+  # - 'pullback' = 回调入场（智能挂单）
+  # - 'breakout' = 突破入场（智能挂单）
+  # - 'optimal' = 最优入场（自动选择）
+  entry_mode: "optimal"
+  
+  # 策略模式：
+  # - 'trend_following' = 趋势跟踪
+  # - 'mean_reversion' = 均值回归
+  # - 'breakout_pullback' = 突破回调（推荐）
+  # - 'auto' = 自动选择（基于市场状态）
+  strategy_mode: "auto"
+
+# ================== 智能挂单系统 (V2) 配置 ==================
+smart_pending:
+  enabled: true
+  
+  # 挂单类型选择
+  use_sr_levels: true  # 使用支撑阻力位
+  use_fibonacci: true  # 使用斐波那契
+  use_vwap: true  # 使用 VWAP
+  use_order_blocks: true  # 使用订单块
+  
+  # 挂单数量配置
+  max_pending_orders: 3  # 最大同时挂单数
+  min_spacing_points: 50  # 挂单之间的最小间距（点数）
+  
+  # 价格优化
+  atr_multiplier: 1.5  # ATR 倍数用于动态偏移
+  offset_points: 0  # 固定偏移点数（可选）
+  
+  # 优先级配置
+  prioritize_high_confidence: true  # 优先高置信度挂单
+  prioritize_recent_levels: true  # 优先最近的支撑阻力位
+  
+  # 失效条件
+  auto_cancel_on_penetration: true  # 价格穿透支撑阻力时自动取消
+  max_lifetime_minutes: 120  # 挂单最大存活时间（分钟）
+  cancel_on_market_change: true  # 市场状态变化时取消挂单
+
+# ================== 分批止盈配置 ==================
+partial_tp:
+  enabled: true
+  
+  # 止盈级别（可自定义）
+  levels:
+    - level: 1
+      rr_ratio: 1.0  # 风险回报比
+      close_ratio: 0.3  # 平掉 30%
+      move_sl_to_be: true  # 移动止损到保本
+    - level: 2
+      rr_ratio: 2.0  # 风险回报比
+      close_ratio: 0.3  # 平掉 30%
+      trail_sl: true  # 启动追踪止损
+    - level: 3
+      rr_ratio: 3.5  # 风险回报比
+      close_ratio: 0.4  # 平掉剩余 40%
+  
+  # 动态调整
+  use_atr_for_targets: true  # 使用 ATR 动态调整目标
+  atr_target_multiplier: [1.2, 2.0, 3.5]  # 各级别 ATR 倍数
+
+# ================== 动态仓位管理 ==================
+position_size:
+  enabled: true
+  method: "risk_based"  # 计算方法：fixed/risk_based/kelly/volatility
+  
+  # 固定手数（如果 method = "fixed"）
+  fixed_volume: 0.1
+  
+  # 风险百分比（如果 method = "risk_based"）
+  risk_percent: 1.0  # 单笔风险 1%
+  
+  # Kelly 比例（如果 method = "kelly"）
+  kelly_fraction: 0.3  # 使用 30% Kelly
+  
+  # 波动率调整
+  volatility_adjust: true  # 根据波动率调整
+  min_volume: 0.01
+  max_volume: 2.0
+
+# ================== 市场状态识别 ==================
+market_regime:
+  enabled: true
+  update_interval_minutes: 30  # 状态更新间隔
+  
+  # 状态定义
+  regimes:
+    - "strong_uptrend"    # 强势上涨
+    - "weak_uptrend"      # 弱势上涨
+    - "sideways"          # 横盘整理
+    - "weak_downtrend"    # 弱势下跌
+    - "strong_downtrend"  # 强势下跌
+    - "high_volatility"   # 高波动
+    - "low_volatility"    # 低波动
+
+# ================== 策略库配置 ==================
+strategy_library:
+  enabled: true
+  auto_switch: true  # 自动切换策略
+  switch_cooldown_hours: 4  # 策略切换冷却时间
+  
+  # 启用的策略
+  enabled_strategies:
+    - "trend_following"  # 趋势跟踪
+    - "mean_reversion"  # 均值回归
+    - "breakout_pullback"  # 突破回调
+    - "smart_entry"  # 智能入场
+
+# ================== 多智能体系统 ==================
+multi_agent:
+  enabled: true
+  
+  # 启用的 Agent
+  agents:
+    - "technical"  # 技术面分析
+    - "fundamental"  # 基本面分析
+    - "sentiment"  # 情绪面分析
+    - "risk"  # 风控检查
+  
+  # 决策融合方式
+  fusion_method: "dempster_shafer"  # dempster_shafer/weighted_voting/unanimous
+  
+  # 置信度阈值
+  min_confidence: 0.55  # 最小置信度才执行
+
+# ================== AI 预测增强 ==================
+ai_prediction:
+  enabled: true
+  use_live_predictor: true  # 使用 V2 实盘预测器
+  use_cnn_integrator: true  # 使用 CNN 信号集成
+  cache_duration_seconds: 300  # 预测缓存时间

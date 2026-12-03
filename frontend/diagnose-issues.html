@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端问题诊断工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .status-icon.success {
+            background: #10b981;
+        }
+        
+        .status-icon.error {
+            background: #ef4444;
+        }
+        
+        .status-icon.warning {
+            background: #f59e0b;
+        }
+        
+        .check-label {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .check-value {
+            color: #666;
+            font-size: 13px;
+            font-family: monospace;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .log-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+        
+        .log-entry.info {
+            color: #4ec9b0;
+        }
+        
+        .log-entry.success {
+            color: #6a9955;
+        }
+        
+        .log-entry.error {
+            color: #f44747;
+        }
+        
+        .log-entry.warning {
+            color: #dcdcaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 前端问题诊断工具</h1>
+        
+        <div class="section">
+            <h2>📊 系统状态检查</h2>
+            <div id="systemChecks"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 品种选择器检查</h2>
+            <div id="symbolSelectorChecks"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🌐 WebSocket连接检查</h2>
+            <div id="websocketChecks"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🛠️ 操作按钮</h2>
+            <button onclick="runAllChecks()">🔄 重新检查所有项目</button>
+            <button onclick="clearCache()">🗑️ 清除缓存并刷新</button>
+            <button onclick="openMainPage()">📄 打开主页面</button>
+            <button onclick="openTestPage()">🧪 打开测试页面</button>
+        </div>
+        
+        <div class="section">
+            <h2>📝 诊断日志</h2>
+            <div class="log-area" id="logArea"></div>
+        </div>
+    </div>
+    
+    <script>
+        const logArea = document.getElementById('logArea');
+        
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+        
+        function createCheckItem(label, value, status) {
+            const item = document.createElement('div');
+            item.className = 'check-item';
+            
+            const icon = document.createElement('div');
+            icon.className = `status-icon ${status}`;
+            icon.textContent = status === 'success' ? '✓' : status === 'error' ? '✗' : '!';
+            
+            const labelText = document.createElement('div');
+            labelText.className = 'check-label';
+            labelText.textContent = label;
+            
+            const valueText = document.createElement('div');
+            valueText.className = 'check-value';
+            valueText.textContent = value;
+            
+            item.appendChild(icon);
+            item.appendChild(labelText);
+            item.appendChild(valueText);
+            
+            return item;
+        }
+        
+        function checkSystemStatus() {
+            addLog('开始系统状态检查...', 'info');
+            const container = document.getElementById('systemChecks');
+            container.innerHTML = '';
+            
+            // 检查localStorage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                container.appendChild(createCheckItem('localStorage可用', '是', 'success'));
+                addLog('✅ localStorage正常工作', 'success');
+            } catch (e) {
+                container.appendChild(createCheckItem('localStorage可用', '否', 'error'));
+                addLog('❌ localStorage不可用', 'error');
+            }
+            
+            // 检查品种保存
+            const savedSymbol = localStorage.getItem('trading_symbol');
+            if (savedSymbol) {
+                container.appendChild(createCheckItem('已保存的品种', savedSymbol, 'success'));
+                addLog(`✅ 找到保存的品种: ${savedSymbol}`, 'success');
+            } else {
+                container.appendChild(createCheckItem('已保存的品种', '无', 'warning'));
+                addLog('⚠️ 没有保存的品种数据', 'warning');
+            }
+            
+            // 检查浏览器版本
+            const userAgent = navigator.userAgent;
+            container.appendChild(createCheckItem('浏览器', userAgent.split(' ').pop(), 'success'));
+            addLog(`ℹ️ 浏览器: ${userAgent}`, 'info');
+        }
+        
+        function checkSymbolSelector() {
+            addLog('开始品种选择器检查...', 'info');
+            const container = document.getElementById('symbolSelectorChecks');
+            container.innerHTML = '';
+            
+            // 检查主页面的品种选择器是否存在
+            fetch('/frontend/index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasSymbolSelector = html.includes('tradingSymbol');
+                    const hasCustomInput = html.includes('customSymbolInput');
+                    
+                    if (hasSymbolSelector && hasCustomInput) {
+                        container.appendChild(createCheckItem('品种选择器HTML', '已添加', 'success'));
+                        addLog('✅ 品种选择器HTML代码存在', 'success');
+                    } else {
+                        container.appendChild(createCheckItem('品种选择器HTML', '未找到', 'error'));
+                        addLog('❌ 品种选择器HTML代码缺失', 'error');
+                    }
+                    
+                    // 检查JavaScript初始化
+                    fetch('/frontend/js/app.js')
+                        .then(response => response.text())
+                        .then(js => {
+                            const hasInitFunction = js.includes('initSymbolSelector');
+                            const hasEventListener = js.includes('DOMContentLoaded');
+                            
+                            if (hasInitFunction && hasEventListener) {
+                                container.appendChild(createCheckItem('JS初始化函数', '已添加', 'success'));
+                                addLog('✅ JavaScript初始化代码存在', 'success');
+                            } else {
+                                container.appendChild(createCheckItem('JS初始化函数', '未找到', 'error'));
+                                addLog('❌ JavaScript初始化代码缺失', 'error');
+                            }
+                        })
+                        .catch(err => {
+                            container.appendChild(createCheckItem('JS文件加载', '失败', 'error'));
+                            addLog(`❌ 无法加载app.js: ${err.message}`, 'error');
+                        });
+                })
+                .catch(err => {
+                    container.appendChild(createCheckItem('HTML文件加载', '失败', 'error'));
+                    addLog(`❌ 无法加载index.html: ${err.message}`, 'error');
+                });
+        }
+        
+        function checkWebSocket() {
+            addLog('开始WebSocket连接检查...', 'info');
+            const container = document.getElementById('websocketChecks');
+            container.innerHTML = '';
+            
+            // 尝试连接WebSocket
+            try {
+                const ws = new WebSocket('ws://localhost:5001');
+                
+                ws.onopen = function() {
+                    container.appendChild(createCheckItem('WebSocket连接', '成功', 'success'));
+                    addLog('✅ WebSocket连接成功', 'success');
+                    ws.close();
+                };
+                
+                ws.onerror = function(error) {
+                    container.appendChild(createCheckItem('WebSocket连接', '失败', 'error'));
+                    addLog('❌ WebSocket连接失败', 'error');
+                };
+                
+                ws.onclose = function() {
+                    addLog('ℹ️ WebSocket连接已关闭', 'info');
+                };
+                
+            } catch (e) {
+                container.appendChild(createCheckItem('WebSocket创建', '异常', 'error'));
+                addLog(`❌ 创建WebSocket失败: ${e.message}`, 'error');
+            }
+            
+            // 检查后端服务
+            fetch('http://localhost:5001/')
+                .then(response => {
+                    if (response.ok) {
+                        container.appendChild(createCheckItem('后端服务', '运行中', 'success'));
+                        addLog('✅ 后端服务正常运行', 'success');
+                    } else {
+                        container.appendChild(createCheckItem('后端服务', '异常', 'warning'));
+                        addLog('⚠️ 后端服务响应异常', 'warning');
+                    }
+                })
+                .catch(err => {
+                    container.appendChild(createCheckItem('后端服务', '未启动', 'error'));
+                    addLog('❌ 后端服务未启动或无法访问', 'error');
+                });
+        }
+        
+        function runAllChecks() {
+            addLog('========== 开始全面诊断 ==========', 'info');
+            logArea.innerHTML = '';
+            checkSystemStatus();
+            checkSymbolSelector();
+            checkWebSocket();
+            addLog('========== 诊断完成 ==========', 'info');
+        }
+        
+        function clearCache() {
+            addLog('清除缓存并刷新页面...', 'warning');
+            
+            // 清除localStorage
+            localStorage.clear();
+            addLog('✅ 已清除localStorage', 'success');
+            
+            // 强制刷新
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 1000);
+        }
+        
+        function openMainPage() {
+            window.open('http://localhost:8080/frontend/index.html', '_blank');
+            addLog('📄 已打开主页面', 'info');
+        }
+        
+        function openTestPage() {
+            window.open('http://localhost:8080/frontend/test-symbol-selector.html', '_blank');
+            addLog('🧪 已打开测试页面', 'info');
+        }
+        
+        // 页面加载时自动运行检查
+        window.addEventListener('load', function() {
+            setTimeout(runAllChecks, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一监控面板 - 品种选择器测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .control-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .control-select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+        
+        .control-select:hover {
+            border-color: #667eea;
+        }
+        
+        .control-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .control-input {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .control-hint {
+            color: #666;
+            font-size: 0.85em;
+            flex: 1;
+        }
+        
+        .status-display {
+            background: #e8f5e9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #c8e6c9;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-label {
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        .status-value {
+            color: #1b5e20;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #43a047;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #fb8c00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53935;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+        
+        .log-container {
+            background: #263238;
+            color: #aed581;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #37474f;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-time {
+            color: #80cbc4;
+            margin-right: 10px;
+        }
+        
+        .success-icon {
+            color: #4caf50;
+        }
+        
+        .info-icon {
+            color: #2196f3;
+        }
+        
+        .warning-icon {
+            color: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 统一监控面板 - 品种选择器测试</h1>
+        <p class="subtitle">测试页面: http://localhost:8080/unified_monitoring_dashboard.html</p>
+        
+        <!-- 品种选择器 -->
+        <div class="control-panel">
+            <div class="control-group">
+                <label class="control-label" for="tradingSymbol">
+                    📊 交易品种:
+                </label>
+                <select id="tradingSymbol" class="control-select">
+                    <option value="XAUUSD.s">黄金 (XAUUSD.s)</option>
+                    <option value="XAGUSD.s">白银 (XAGUSD.s)</option>
+                    <option value="EURUSD">欧元/美元 (EURUSD)</option>
+                    <option value="GBPUSD">英镑/美元 (GBPUSD)</option>
+                    <option value="USDJPY">美元/日元 (USDJPY)</option>
+                    <option value="AUDUSD">澳元/美元 (AUDUSD)</option>
+                    <option value="USDCAD">美元/加元 (USDCAD)</option>
+                    <option value="NZDUSD">纽元/美元 (NZDUSD)</option>
+                    <option value="USDCHF">美元/瑞郎 (USDCHF)</option>
+                    <option value="BTCUSD">比特币 (BTCUSD)</option>
+                    <option value="ETHUSD">以太坊 (ETHUSD)</option>
+                    <option value="NAS100">纳斯达克100 (NAS100)</option>
+                    <option value="US30">道琼斯30 (US30)</option>
+                    <option value="SPX500">标普500 (SPX500)</option>
+                    <option value="custom">— 自定义品种 —</option>
+                </select>
+                <input type="text" id="customSymbolInput" 
+                       class="control-input" 
+                       placeholder="输入自定义品种" 
+                       style="display: none;">
+            </div>
+            <div class="control-hint">
+                💡 DooTechnology服务器需要.s后缀，其他服务器使用标准名称 | 选择会自动保存
+            </div>
+        </div>
+        
+        <!-- 状态显示 -->
+        <div class="test-section">
+            <h2>📊 当前状态</h2>
+            <div class="status-display">
+                <div class="status-item">
+                    <span class="status-label">当前品种:</span>
+                    <span class="status-value" id="currentSymbol">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">localStorage:</span>
+                    <span class="status-value" id="localStorageValue">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">选择类型:</span>
+                    <span class="status-value" id="selectionType">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="test-section">
+            <h2>🎮 测试操作</h2>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="loadSavedSymbol()">
+                    <span>🔄</span> 加载已保存的品种
+                </button>
+                <button class="btn btn-success" onclick="saveCurrentSymbol()">
+                    <span>💾</span> 保存当前选择
+                </button>
+                <button class="btn btn-warning" onclick="switchToRandom()">
+                    <span>🎲</span> 随机切换品种
+                </button>
+                <button class="btn btn-danger" onclick="clearLocalStorage()">
+                    <span>🗑️</span> 清除缓存
+                </button>
+            </div>
+        </div>
+        
+        <!-- 日志输出 -->
+        <div class="test-section">
+            <h2>📝 操作日志</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry">
+                    <span class="log-time">[系统]</span>
+                    <span>测试页面已加载，等待操作...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const symbolSelect = document.getElementById('tradingSymbol');
+        const customSymbolInput = document.getElementById('customSymbolInput');
+        const logContainer = document.getElementById('logContainer');
+        
+        // 添加日志
+        function addLog(message, type = 'info') {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('zh-CN');
+            const iconMap = {
+                'success': '<span class="success-icon">✅</span>',
+                'info': '<span class="info-icon">ℹ️</span>',
+                'warning': '<span class="warning-icon">⚠️</span>'
+            };
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `
+                <span class="log-time">[${timeStr}]</span>
+                ${iconMap[type] || ''} ${message}
+            `;
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+            
+            // 保持最多50条日志
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+        
+        // 更新状态显示
+        function updateStatusDisplay() {
+            const currentSymbol = getCurrentSymbol();
+            const savedSymbol = localStorage.getItem('trading_symbol') || '未设置';
+            const isCustom = symbolSelect.value === 'custom';
+            
+            document.getElementById('currentSymbol').textContent = currentSymbol;
+            document.getElementById('localStorageValue').textContent = savedSymbol;
+            document.getElementById('selectionType').textContent = isCustom ? '自定义' : '预设';
+        }
+        
+        // 获取当前品种
+        function getCurrentSymbol() {
+            if (symbolSelect.value === 'custom') {
+                return customSymbolInput.value.trim() || '未输入';
+            }
+            return symbolSelect.value;
+        }
+        
+        // 初始化品种选择器
+        function initSymbolSelector() {
+            // 监听品种选择变化
+            symbolSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customSymbolInput.style.display = 'block';
+                    customSymbolInput.focus();
+                    addLog('切换到自定义品种模式', 'info');
+                } else {
+                    customSymbolInput.style.display = 'none';
+                    customSymbolInput.value = '';
+                    saveCurrentSymbol();
+                }
+                updateStatusDisplay();
+            });
+            
+            // 自定义输入框变化时保存
+            customSymbolInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    saveSymbolSelection(this.value.trim());
+                    updateStatusDisplay();
+                }
+            });
+            
+            // 从 localStorage 加载上次选择的品种
+            const savedSymbol = localStorage.getItem('trading_symbol');
+            if (savedSymbol) {
+                const optionExists = Array.from(symbolSelect.options).some(opt => opt.value === savedSymbol);
+                if (optionExists) {
+                    symbolSelect.value = savedSymbol;
+                    addLog(`已恢复品种选择: ${savedSymbol}`, 'success');
+                } else {
+                    // 如果是自定义品种
+                    symbolSelect.value = 'custom';
+                    customSymbolInput.style.display = 'block';
+                    customSymbolInput.value = savedSymbol;
+                    addLog(`已恢复自定义品种: ${savedSymbol}`, 'success');
+                }
+            } else {
+                // 默认选择 XAUUSD.s
+                symbolSelect.value = 'XAUUSD.s';
+                addLog('使用默认品种: XAUUSD.s', 'info');
+            }
+            
+            updateStatusDisplay();
+            addLog('品种选择器初始化完成', 'success');
+        }
+        
+        // 保存品种选择
+        function saveSymbolSelection(symbol) {
+            if (symbol && symbol !== 'custom') {
+                localStorage.setItem('trading_symbol', symbol);
+                addLog(`已保存品种选择: ${symbol}`, 'success');
+            }
+        }
+        
+        // 保存当前选择
+        function saveCurrentSymbol() {
+            const symbol = getCurrentSymbol();
+            if (symbol && symbol !== '未输入') {
+                saveSymbolSelection(symbol);
+                updateStatusDisplay();
+            } else {
+                addLog('请先输入自定义品种名称', 'warning');
+            }
+        }
+        
+        // 加载已保存的品种
+        function loadSavedSymbol() {
+            const savedSymbol = localStorage.getItem('trading_symbol');
+            if (savedSymbol) {
+                const optionExists = Array.from(symbolSelect.options).some(opt => opt.value === savedSymbol);
+                if (optionExists) {
+                    symbolSelect.value = savedSymbol;
+                    customSymbolInput.style.display = 'none';
+                    addLog(`已加载品种: ${savedSymbol}`, 'success');
+                } else {
+                    symbolSelect.value = 'custom';
+                    customSymbolInput.style.display = 'block';
+                    customSymbolInput.value = savedSymbol;
+                    addLog(`已加载自定义品种: ${savedSymbol}`, 'success');
+                }
+                updateStatusDisplay();
+            } else {
+                addLog('没有已保存的品种', 'warning');
+            }
+        }
+        
+        // 随机切换品种
+        function switchToRandom() {
+            const options = Array.from(symbolSelect.options).filter(opt => opt.value !== 'custom');
+            const randomOption = options[Math.floor(Math.random() * options.length)];
+            symbolSelect.value = randomOption.value;
+            customSymbolInput.style.display = 'none';
+            saveCurrentSymbol();
+            updateStatusDisplay();
+            addLog(`随机切换到: ${randomOption.text}`, 'info');
+        }
+        
+        // 清除 localStorage
+        function clearLocalStorage() {
+            if (confirm('确定要清除所有保存的品种选择吗？')) {
+                localStorage.removeItem('trading_symbol');
+                symbolSelect.value = 'XAUUSD.s';
+                customSymbolInput.style.display = 'none';
+                customSymbolInput.value = '';
+                updateStatusDisplay();
+                addLog('已清除缓存，重置为默认品种', 'warning');
+            }
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initSymbolSelector();
+        });
+    </script>
+</body>
+</html>

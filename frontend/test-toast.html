@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toast 测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #0a0e27;
+            color: white;
+        }
+        
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast {
+            background: rgba(31, 41, 55, 0.95);
+            border-left: 4px solid #0ea5e9;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            min-width: 300px;
+        }
+        
+        .toast.info {
+            border-left-color: #0ea5e9;
+        }
+        
+        .toast.success {
+            border-left-color: #10b981;
+        }
+        
+        .toast.warning {
+            border-left-color: #f59e0b;
+        }
+        
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-info { background: #0ea5e9; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-error { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Toast 提示测试</h1>
+    <p>点击下面的按钮测试 Toast 功能：</p>
+    
+    <button class="btn-info" onclick="testInfo()">测试 Info</button>
+    <button class="btn-success" onclick="testSuccess()">测试 Success</button>
+    <button class="btn-warning" onclick="testWarning()">测试 Warning</button>
+    <button class="btn-error" onclick="testError()">测试 Error</button>
+    
+    <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+        <h3>测试结果：</h3>
+        <div id="result"></div>
+    </div>
+    
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script>
+        function showToast(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('toastContainer');
+            
+            console.log('🔔 显示 Toast:', { message, type, duration, container });
+            
+            if (!container) {
+                console.error('❌ Toast 容器不存在！');
+                alert(message);
+                return;
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const iconMap = {
+                success: '✓',
+                error: '✗',
+                warning: '⚠',
+                info: 'ℹ'
+            };
+            
+            toast.innerHTML = `
+                <span style="font-size: 1.2rem;">${iconMap[type]}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            console.log('✅ Toast 已添加到容器');
+            
+            // 指定时间后自动移除
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+        
+        function testInfo() {
+            showToast('无明确交易信号（保持观望）', 'info');
+            document.getElementById('result').innerHTML += '<p style="color: #0ea5e9;">✅ Info Toast 已调用</p>';
+        }
+        
+        function testSuccess() {
+            showToast('订单执行成功', 'success');
+            document.getElementById('result').innerHTML += '<p style="color: #10b981;">✅ Success Toast 已调用</p>';
+        }
+        
+        function testWarning() {
+            showToast('订单未执行: 自动交易未启用', 'warning');
+            document.getElementById('result').innerHTML += '<p style="color: #f59e0b;">✅ Warning Toast 已调用</p>';
+        }
+        
+        function testError() {
+            showToast('分析失败', 'error');
+            document.getElementById('result').innerHTML += '<p style="color: #ef4444;">✅ Error Toast 已调用</p>';
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('✅ 页面加载完成');
+            console.log('📍 Toast 容器:', document.getElementById('toastContainer'));
+            
+            setTimeout(() => {
+                showToast('页面加载完成！Toast 功能正常', 'success');
+            }, 500);
+        };
+    </script>
+</body>
+</html>

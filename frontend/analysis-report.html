@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完整分析报告 - AI交易系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0f172a, #1e293b); color: #e2e8f0; min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; padding: 20px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; }
+        .header h1 { font-size: 2rem; color: #3b82f6; margin-bottom: 10px; }
+        .header p { color: #94a3b8; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px; }
+        .tab { padding: 10px 20px; background: rgba(71, 85, 105, 0.5); border: none; border-radius: 8px; color: #cbd5e1; cursor: pointer; font-size: 14px; transition: all 0.3s; white-space: nowrap; }
+        .tab.active { background: #3b82f6; color: white; }
+        .tab:hover { background: rgba(59, 130, 246, 0.5); }
+        
+        .phase-section { display: none; }
+        .phase-section.active { display: block; }
+        
+        .report-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .report-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+        .avatar { font-size: 2rem; }
+        .info h3 { color: #f1f5f9; font-size: 1.2rem; }
+        .info p { color: #94a3b8; font-size: 0.9rem; }
+        .recommendation { padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; }
+        .rec-buy { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .rec-sell { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .rec-hold { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .confidence { margin-left: auto; color: #60a5fa; font-size: 0.9rem; }
+        
+        .report-content { white-space: pre-wrap; line-height: 1.7; color: #cbd5e1; font-size: 0.95rem; }
+        
+        .summary-box { background: rgba(139, 92, 246, 0.1); border-left: 4px solid #a855f7; padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .summary-box h4 { color: #a855f7; margin-bottom: 10px; }
+        
+        .loading { text-align: center; padding: 50px; color: #94a3b8; }
+        .spinner { font-size: 2rem; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .refresh-btn { padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; float: right; transition: background 0.3s; }
+        .refresh-btn:hover { background: #2563eb; }
+        
+        .phase-title { font-size: 1.3rem; color: #f1f5f9; margin-bottom: 20px; padding-left: 10px; border-left: 4px solid #3b82f6; }
+        
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: rgba(71, 85, 105, 0.3); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 600; color: #3b82f6; }
+        .stat-label { color: #94a3b8; font-size: 0.85rem; margin-top: 5px; }
+        .stat-buy { color: #10b981; }
+        .stat-sell { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 AI交易分析系统 - 完整报告</h1>
+            <p>查看所有分析师的详细分析报告</p>
+            <button class="refresh-btn" onclick="runAnalysis()">🔄 重新分析</button>
+        </div>
+        
+        <div class="stats-row" id="statsRow" style="display: none;">
+            <div class="stat-box"><div class="stat-value stat-buy" id="decisionVal">BUY</div><div class="stat-label">最终决策</div></div>
+            <div class="stat-box"><div class="stat-value" id="confidenceVal">0%</div><div class="stat-label">置信度</div></div>
+            <div class="stat-box"><div class="stat-value stat-buy" id="agreeVal">0</div><div class="stat-label">看多分析师</div></div>
+            <div class="stat-box"><div class="stat-value stat-sell" id="disagreeVal">0</div><div class="stat-label">看空/观望</div></div>
+        </div>
+        
+        <div class="tabs" id="tabs">
+            <button class="tab active" onclick="showPhase('phase1')">Phase 1: 数据收集</button>
+            <button class="tab" onclick="showPhase('phase2')">Phase 2: 多空辩论</button>
+            <button class="tab" onclick="showPhase('phase3')">Phase 3: 主管裁决</button>
+            <button class="tab" onclick="showPhase('phase4')">Phase 4: 执行计划</button>
+            <button class="tab" onclick="showPhase('phase5')">Phase 5: 风控评估</button>
+            <button class="tab" onclick="showPhase('final')">最终总结</button>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner">⏳</div>
+            <p>正在运行分析...</p>
+        </div>
+        
+        <div id="content">
+            <div class="phase-section active" id="phase1"></div>
+            <div class="phase-section" id="phase2"></div>
+            <div class="phase-section" id="phase3"></div>
+            <div class="phase-section" id="phase4"></div>
+            <div class="phase-section" id="phase5"></div>
+            <div class="phase-section" id="final"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = null;
+        
+        async function runAnalysis() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('statsRow').style.display = 'none';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/analysis/run');
+                const data = await response.json();
+                
+                if (data.decision !== undefined) {
+                    currentResults = data;
+                    renderResults(data);
+                } else {
+                    console.error('API返回数据格式错误:', data);
+                    alert('分析失败，API返回数据格式错误');
+                }
+            } catch (error) {
+                console.error('分析失败:', error);
+                alert('分析失败，请检查网络连接或服务器状态');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+            }
+        }
+        
+        function renderResults(data) {
+            document.getElementById('statsRow').style.display = 'grid';
+            document.getElementById('decisionVal').textContent = data.decision;
+            document.getElementById('decisionVal').className = `stat-value stat-${data.decision.toLowerCase()}`;
+            document.getElementById('confidenceVal').textContent = `${(data.confidence * 100).toFixed(1)}%`;
+            document.getElementById('agreeVal').textContent = data.agreement_count;
+            document.getElementById('disagreeVal').textContent = data.disagreement_count;
+            
+            const analystTeam = data.analyst_team || {};
+            const results = analystTeam.results || {};
+            
+            renderPhase('phase1', results.phase1 || [], '📊 数据收集阶段', [
+                { role: '技术分析师', desc: '技术指标分析、图表形态识别' },
+                { role: '基本面分析师', desc: '宏观经济数据、供需关系分析' },
+                { role: '新闻分析师', desc: '近期重要新闻汇总与影响评估' },
+                { role: '情绪分析师', desc: '市场情绪、资金流向分析' }
+            ]);
+            
+            renderPhase('phase2', results.phase2 || [], '⚔️ 多空辩论阶段', [
+                { role: '多头研究员', desc: '看多观点与理由' },
+                { role: '空头研究员', desc: '看空观点与理由' }
+            ]);
+            
+            renderPhaseSingle('phase3', results.phase3, '🎯 研究主管裁决', '综合多空观点，做出最终方向判断');
+            
+            renderPhaseSingle('phase4', results.phase4, '💼 交易执行计划', '制定具体入场、止损、止盈方案');
+            
+            renderPhaseSingle('phase5', results.phase5, '🔒 风控评估阶段', '最终风险审批与仓位批准');
+            
+            renderPhaseSingle('final', results.final_summary, '⭐ 首席策略官最终报告', '综合所有分析，给出最终投资建议');
+        }
+        
+        function parseReportData(report) {
+            if (typeof report === 'string') {
+                try {
+                    if (report.startsWith('@{') && report.endsWith('}')) {
+                        const clean = report.slice(2, -1);
+                        const parts = clean.split('; ');
+                        const parsed = {};
+                        parts.forEach(part => {
+                            const [key, value] = part.split('=');
+                            if (key && value !== undefined) {
+                                parsed[key.trim()] = value.trim();
+                            }
+                        });
+                        if (parsed.agent_name) {
+                            return parsed;
+                        }
+                    }
+                    return JSON.parse(report);
+                } catch (e) {
+                    return { content: report, agent_name: '未知分析师', avatar: '👤', recommendation: 'HOLD', confidence: 0.5 };
+                }
+            }
+            return report;
+        }
+        
+        function renderPhase(phaseId, reports, title, roles) {
+            const container = document.getElementById(phaseId);
+            let html = `<h2 class="phase-title">${title}</h2>`;
+            
+            if (!Array.isArray(reports)) {
+                reports = [];
+            }
+            
+            reports.forEach((report, index) => {
+                report = parseReportData(report);
+                const roleInfo = roles[index] || {};
+                const recClass = report.recommendation ? `rec-${report.recommendation.toLowerCase()}` : 'rec-hold';
+                const recText = report.recommendation || 'HOLD';
+                html += `
+                    <div class="report-card">
+                        <div class="report-header">
+                            <div class="avatar">${report.avatar || '👤'}</div>
+                            <div class="info">
+                                <h3>${report.agent_name || '未知分析师'} - ${roleInfo.role || report.role || '分析师'}</h3>
+                                <p>${roleInfo.desc || '专业分析'}</p>
+                            </div>
+                            <span class="recommendation ${recClass}">${recText}</span>
+                            <span class="confidence">置信度: ${((report.confidence || 0) * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="report-content">${report.content || '无内容'}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function renderPhaseSingle(phaseId, report, title, desc) {
+            const container = document.getElementById(phaseId);
+            if (!report) {
+                container.innerHTML = `<h2 class="phase-title">${title}</h2><p style="color: #94a3b8;">暂无报告</p>`;
+                return;
+            }
+            
+            report = parseReportData(report);
+            const recClass = report.recommendation ? `rec-${report.recommendation.toLowerCase()}` : 'rec-hold';
+            const recText = report.recommendation || 'HOLD';
+            
+            container.innerHTML = `
+                <h2 class="phase-title">${title}</h2>
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="avatar">${report.avatar || '👤'}</div>
+                        <div class="info">
+                            <h3>${report.agent_name || '未知分析师'}</h3>
+                            <p>${desc}</p>
+                        </div>
+                        <span class="recommendation ${recClass}">${recText}</span>
+                        <span class="confidence">置信度: ${((report.confidence || 0) * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="report-content">${report.content || '无内容'}</div>
+                </div>
+            `;
+        }
+        
+        function showPhase(phaseId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.phase-section').forEach(section => section.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(phaseId).classList.add('active');
+        }
+        
+        runAnalysis();
+    </script>
+</body>
+</html>

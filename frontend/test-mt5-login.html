@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MT5 登录测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .login-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-form">
+        <h2>🔌 MT5 连接配置</h2>
+        
+        <div class="form-group">
+            <label for="mt5Login">
+                👤 登录账号
+            </label>
+            <input type="text" id="mt5Login" placeholder="MT5 账号" value="244680">
+        </div>
+        
+        <div class="form-group">
+            <label for="mt5Password">
+                🔒 密码
+            </label>
+            <input type="password" id="mt5Password" placeholder="MT5 密码">
+        </div>
+        
+        <div class="form-group">
+            <label for="mt5Server">
+                🖥️ 服务器
+            </label>
+            <input type="text" id="mt5Server" value="DooTechnology-Demo">
+        </div>
+        
+        <button onclick="testConnection()">
+            测试连接
+        </button>
+        
+        <div class="info">
+            <strong>💡 提示：</strong><br>
+            这是简化的MT5登录测试页面。<br>
+            完整功能请访问：<a href="/">http://192.168.1.4:5000</a>
+        </div>
+    </div>
+    
+    <script>
+        function testConnection() {
+            const login = document.getElementById('mt5Login').value;
+            const password = document.getElementById('mt5Password').value;
+            const server = document.getElementById('mt5Server').value;
+            
+            alert(`MT5 连接信息:\n\n账号: ${login}\n密码: ${'*'.repeat(password.length)}\n服务器: ${server}\n\n请在主系统中使用这些信息进行连接。`);
+        }
+    </script>
+</body>
+</html>

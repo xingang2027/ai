@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试市场数据</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .result { background: white; padding: 15px; margin: 10px 0; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #45a049; }
+        pre { background: #f0f0f0; padding: 10px; overflow: auto; max-height: 400px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>📊 测试市场数据和 AI 预测</h1>
+    
+    <div>
+        <button onclick="testMarketData()">测试 /api/analysis/run</button>
+        <button onclick="checkSystemStatus()">检查系统状态</button>
+    </div>
+    
+    <div id="result" class="result" style="display:none;"></div>
+    
+    <script>
+        async function testMarketData() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>正在请求...</p>';
+            
+            try {
+                const response = await fetch('/api/analysis/run');
+                const data = await response.json();
+                
+                let html = `<h3>响应数据 (HTTP ${response.status}):</h3>`;
+                html += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                
+                // 检查关键信息
+                if (data.ai_prediction) {
+                    html += '<p class="success">✅ 包含 AI 预测结果！</p>';
+                    html += '<ul>';
+                    html += `<li>AI 方向：${data.ai_prediction.direction === 1 ? '看涨' : data.ai_prediction.direction === -1 ? '看跌' : '中性'}</li>`;
+                    html += `<li>置信度：${(data.ai_prediction.confidence * 100).toFixed(2)}%</li>`;
+                    html += `</ul>`;
+                } else {
+                    html += '<p class="error">❌ 没有 AI 预测结果</p>';
+                }
+                
+                if (data.error) {
+                    html += `<p class="error">错误：${data.error}</p>`;
+                }
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">请求失败：${error.message}</p>`;
+            }
+        }
+        
+        async function checkSystemStatus() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>正在检查...</p>';
+            
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+                
+                let html = `<h3>系统状态:</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                
+                if (data.running || data.mt5_connected) {
+                    html += '<p class="success">✅ 系统已启动</p>';
+                } else {
+                    html += '<p class="error">❌ 系统未启动 - 请先点击"启动系统"按钮</p>';
+                }
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">请求失败：${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

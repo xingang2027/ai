@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试启动交易</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        button {
+            padding: 12px 24px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-start {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-test {
+            background: #3498db;
+            color: white;
+        }
+        
+        pre {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🚀 测试启动交易系统</h2>
+        
+        <div>
+            <button class="btn-start" onclick="startSystem()">启动系统</button>
+            <button class="btn-stop" onclick="stopSystem()">停止系统</button>
+            <button class="btn-test" onclick="checkStatus()">检查状态</button>
+            <button class="btn-test" onclick="testAutoTrading()">测试自动交易</button>
+        </div>
+        
+        <div id="result"></div>
+        
+        <h3>系统日志：</h3>
+        <pre id="log">等待操作...</pre>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        function addLog(message) {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString('zh-CN');
+            logEl.textContent += `[${time}] ${message}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        
+        function showResult(html, isError = false) {
+            const resultEl = document.getElementById('result');
+            resultEl.innerHTML = `<div class="status ${isError ? 'error' : ''}">${html}</div>`;
+        }
+        
+        async function startSystem() {
+            addLog('正在启动系统...');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/start`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    addLog('✅ 系统启动成功！');
+                    addLog(`MT5 连接: ${data.data.mt5_connected}`);
+                    addLog(`账户: ${data.data.account_login}`);
+                    addLog(`余额: $${data.data.account_balance}`);
+                    showResult(`
+                        <strong>✅ 系统启动成功！</strong><br>
+                        MT5 连接: ${data.data.mt5_connected}<br>
+                        账户: ${data.data.account_login}<br>
+                        服务器: ${data.data.server}<br>
+                        余额: $${data.data.account_balance.toFixed(2)}
+                    `);
+                } else {
+                    addLog(`❌ 启动失败: ${data.error || data.message}`);
+                    showResult(`<strong>❌ 启动失败:</strong> ${data.error || data.message}`, true);
+                }
+            } catch (error) {
+                addLog(`❌ 网络错误: ${error.message}`);
+                showResult(`<strong>❌ 网络错误:</strong> ${error.message}`, true);
+            }
+        }
+        
+        async function stopSystem() {
+            addLog('正在停止系统...');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/stop`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    addLog('✅ 系统已停止');
+                    showResult('<strong>✅ 系统已停止</strong>');
+                } else {
+                    addLog(`❌ 停止失败: ${data.error}`);
+                    showResult(`<strong>❌ 停止失败:</strong> ${data.error}`, true);
+                }
+            } catch (error) {
+                addLog(`❌ 网络错误: ${error.message}`);
+                showResult(`<strong>❌ 网络错误:</strong> ${error.message}`, true);
+            }
+        }
+        
+        async function checkStatus() {
+            addLog('检查系统状态...');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/status`);
+                const data = await response.json();
+                
+                addLog(`运行中: ${data.running}`);
+                addLog(`MT5 可用: ${data.mt5_available}`);
+                addLog(`MT5 连接: ${data.mt5_connected}`);
+                
+                showResult(`
+                    <strong>系统状态:</strong><br>
+                    运行中: ${data.running ? '✅ 是' : '❌ 否'}<br>
+                    MT5 可用: ${data.mt5_available ? '✅ 是' : '❌ 否'}<br>
+                    MT5 连接: ${data.mt5_connected ? '✅ 是' : '❌ 否'}
+                `);
+            } catch (error) {
+                addLog(`❌ 网络错误: ${error.message}`);
+                showResult(`<strong>❌ 网络错误:</strong> ${error.message}`, true);
+            }
+        }
+        
+        async function testAutoTrading() {
+            addLog('测试自动交易开关...');
+            
+            try {
+                // 开启自动交易
+                const response1 = await fetch(`${API_BASE}/api/trading/auto`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({enabled: true})
+                });
+                
+                const data1 = await response1.json();
+                addLog(`自动交易: ${data1.message}`);
+                
+                // 获取交易日志
+                const response2 = await fetch(`${API_BASE}/api/trading/log?limit=5`);
+                const data2 = await response2.json();
+                
+                addLog(`交易日志总数: ${data2.total}`);
+                
+                showResult(`
+                    <strong>自动交易测试:</strong><br>
+                    状态: ${data1.message}<br>
+                    交易记录数: ${data2.total}
+                `);
+            } catch (error) {
+                addLog(`❌ 网络错误: ${error.message}`);
+                showResult(`<strong>❌ 网络错误:</strong> ${error.message}`, true);
+            }
+        }
+        
+        // 页面加载时检查状态
+        window.onload = () => {
+            addLog('页面加载完成');
+            checkStatus();
+        };
+    </script>
+</body>
+</html>

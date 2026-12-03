@@ -1,0 +1,24 @@
+# Phase 2 多智能体系统依赖
+
+# 基础数据处理
+pandas>=1.5.0
+numpy>=1.23.0
+
+# 技术指标库（可选，有 fallback 方案）
+ta>=0.10.0
+
+# 日志（可选，有标准 logging fallback）
+loguru>=0.6.0
+
+# 数据获取（后续使用）
+yfinance>=0.1.80  # Yahoo Finance
+requests>=2.28.0
+
+# 机器学习（Phase 2B 使用）
+# torch>=1.13.0
+# transformers>=4.25.0  # Hugging Face NLP 模型
+# scikit-learn>=1.0.0
+
+# 可视化（可选）
+# matplotlib>=3.6.0
+# plotly>=5.11.0

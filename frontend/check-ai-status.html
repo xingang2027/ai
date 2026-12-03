@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>检查 AI 模型状态</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: white; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 检查 AI 模型状态</h1>
+    
+    <button onclick="checkStatus()">检查 /api/analysis/stats</button>
+    
+    <div id="result" class="result" style="display:none;"></div>
+    
+    <script>
+        async function checkStatus() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '正在加载...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/analysis/stats');
+                const data = await response.json();
+                
+                let html = '<h3>响应数据:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                
+                // 检查 AI 模型状态
+                if (data.ai_models_loaded !== undefined) {
+                    html += '<h3>AI 模型状态:</h3>';
+                    if (data.ai_models_loaded) {
+                        html += '<p class="success">✅ AI 模型已加载</p>';
+                        if (data.ai_model_status) {
+                            html += '<ul>';
+                            for (const [model, loaded] of Object.entries(data.ai_model_status)) {
+                                html += `<li>${loaded ? '✅' : '❌'} ${model}: ${loaded ? '已加载' : '未加载'}</li>`;
+                            }
+                            html += '</ul>';
+                        }
+                    } else {
+                        html += '<p class="error">❌ AI 模型未加载</p>';
+                        if (data.ai_model_error) {
+                            html += `<p class="error">错误：${data.ai_model_error}</p>`;
+                        }
+                    }
+                }
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = '<p class="error">请求失败：' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

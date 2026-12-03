@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 🚫 禁用浏览器缓存 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>关于白龙马 - AI交易决策分析系统</title>
+    <link rel="stylesheet" href="css/style.css?v=3.0">
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <!-- 📱 移动端菜单按钮 -->
+            <button class="mobile-menu-btn" onclick="toggleSidebar()" style="display: none; background: none; border: none; color: white; font-size: 1.5rem; margin-right: 10px; cursor: pointer;">
+                <i class="fas fa-bars"></i>
+            </button>
+            <i class="fas fa-dragon"></i>
+            <span class="system-title-glow">白龙马AI交易决策分析系统</span>
+        </div>
+        <div class="nav-status">
+            <span class="status-indicator" id="systemStatus">
+                <i class="fas fa-circle"></i>
+                <span>系统就绪</span>
+            </span>
+            <span class="current-time" id="currentTime">--:--:--</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-secondary" onclick="window.location.href='index.html'">
+                <i class="fas fa-home"></i>
+                <span>返回首页</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- 📱 移动端侧边栏遮罩 -->
+        <div class="sidebar-overlay" onclick="toggleSidebar()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;"></div>
+        
+        <!-- Left Sidebar - Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-compass"></i> 导航菜单</h3>
+            </div>
+
+            <div class="settings-panel">
+                <div class="accordion">
+                    <!-- 首页 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="window.location.href='index.html'" style="cursor: pointer;">
+                            <i class="fas fa-home"></i>
+                            <span>交易仪表板</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 关于白龙马 -->
+                    <div class="accordion-item active">
+                        <div class="accordion-header">
+                            <i class="fas fa-info-circle"></i>
+                            <span>关于白龙马</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="dashboard-header">
+                <h2><i class="fas fa-dragon"></i> 关于白龙马AI系统</h2>
+            </div>
+
+            <!-- 🆕 白龙马AI系统特性展示 -->
+            <div class="panel system-features-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-star"></i> 白龙马AI系统特性</h3>
+                </div>
+                <div class="panel-content">
+                    <!-- 特性卡片网格 -->
+                    <div class="features-grid">
+                        <!-- 特性1: 多模型与AI预测系统 -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h4 class="feature-title">多模型AI预测系统</h4>
+                            <ul class="feature-list">
+                                <li><strong>LSTM趋势预测:</strong> 深度学习时序分析，精准捕捉市场趋势</li>
+                                <li><strong>CNN模式识别:</strong> 卷积神经网络，自动识别K线形态</li>
+                                <li><strong>PPO强化学习:</strong> 智能仓位优化，动态调整风险收益比</li>
+                                <li><strong>集成学习:</strong> 三模型融合决策，提升预测准确率至85%+</li>
+                            </ul>
+                        </div>
+
+                        <!-- 特性2: 多智能体团队协作 -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </div>
+                            <h4 class="feature-title">多智能体团队架构</h4>
+                            <ul class="feature-list">
+                                <li><strong>TechnicalAgent:</strong> 技术分析专家，15+技术指标综合评估</li>
+                                <li><strong>SentimentAgent:</strong> 市场情绪分析师，实时监测市场情绪变化</li>
+                                <li><strong>RiskAgent:</strong> 风控守护者，动态止损止盈，保障资金安全</li>
+                                <li><strong>FundamentalAgent:</strong> 基本面分析师，宏观经济数据解读</li>
+                                <li><strong>DecisionFusion:</strong> 决策融合引擎，多智能体投票机制</li>
+                            </ul>
+                        </div>
+
+                        <!-- 特性3: 智能风控体系 -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4 class="feature-title">三层智能风控体系</h4>
+                            <ul class="feature-list">
+                                <li><strong>日内风控:</strong> 盈利目标2.5%，最大回撤2.5%，自动暂停交易</li>
+                                <li><strong>动态止损:</strong> ATR自适应止损，移动止损保护利润</li>
+                                <li><strong>分批止盈:</strong> 三级止盈策略（500/1000/1500点），锁定收益</li>
+                                <li><strong>仓位管理:</strong> 凯利公式动态计算，单笔风险≤2%</li>
+                            </ul>
+                        </div>
+
+                        <!-- 特性4: 自适应交易策略 -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h4 class="feature-title">自适应智能策略</h4>
+                            <ul class="feature-list">
+                                <li><strong>市场状态识别:</strong> 自动检测趋势/震荡/高波动状态</li>
+                                <li><strong>策略切换:</strong> Conservative/Balanced/Aggressive三种模式</li>
+                                <li><strong>参数自调优:</strong> 基于历史表现自动优化交易参数</li>
+                                <li><strong>智能挂单:</strong> 限价单优先，滑点控制，降低交易成本</li>
+                            </ul>
+                        </div>
+
+                        <!-- 特性5: 实时监控与分析 -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h4 class="feature-title">7×24小时实时监控</h4>
+                            <ul class="feature-list">
+                                <li><strong>自动分析:</strong> 每小时执行全市场分析，无需人工干预</li>
+                                <li><strong>实时预警:</strong> 关键信号即时推送，不错过任何机会</li>
+                                <li><strong>性能追踪:</strong> 胜率、盈亏比、夏普比率等核心指标</li>
+                                <li><strong>日志记录:</strong> 完整交易日志，支持复盘与优化</li>
+                            </ul>
+                        </div>
+
+                        <!-- 🆕 特性6: 强化训练与自我学习 -->
+                        <div class="feature-card evolution-card">
+                            <div class="feature-icon evolution-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <h4 class="feature-title evolution-title">强化训练·自我学习进化</h4>
+                            <ul class="feature-list evolution-list">
+                                <li><strong>PPO强化学习:</strong> 基于真实交易反馈持续优化策略参数</li>
+                                <li><strong>每日自动复盘:</strong> 分析历史交易，识别成功模式与失败原因</li>
+                                <li><strong>参数自调优:</strong> 根据市场变化自动调整止损止盈阈值</li>
+                                <li><strong>无限迭代升级:</strong> 每次交易都是学习机会，系统越来越聪明</li>
+                                <li><strong>进化日志:</strong> 完整记录学习轨迹，可视化成长历程</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 系统优势总结 -->
+                    <div class="system-advantages">
+                        <h4 class="advantages-title">
+                            <i class="fas fa-award"></i> 白龙马AI系统核心优势
+                        </h4>
+                        <div class="advantages-grid">
+                            <div class="advantage-item">
+                                <div class="advantage-number">85%+</div>
+                                <div class="advantage-label">预测准确率</div>
+                            </div>
+                            <div class="advantage-item">
+                                <div class="advantage-number">5个</div>
+                                <div class="advantage-label">专业智能体</div>
+                            </div>
+                            <div class="advantage-item">
+                                <div class="advantage-number">3层</div>
+                                <div class="advantage-label">风控防护</div>
+                            </div>
+                            <div class="advantage-item">
+                                <div class="advantage-number">24/7</div>
+                                <div class="advantage-label">全天候运行</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🆕 系统优化监控面板 -->
+            <div class="panel optimization-monitoring-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-chart-bar"></i> 系统优化监控</h3>
+                    <span class="badge badge-info">P0+P1 已启用</span>
+                </div>
+                <div class="panel-content">
+                    <!-- DeepSeek 集成状态 -->
+                    <div class="optimization-section">
+                        <h4 class="section-title"><i class="fas fa-robot"></i> DeepSeek 智能分析引擎</h4>
+                        <div class="optimization-grid">
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">集成状态</div>
+                                    <div class="metric-value success" id="deepseekStatus">✅ 已启用</div>
+                                    <small>模型: deepseek-chat</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">分析策略</div>
+                                    <div class="metric-value" id="analysisStrategy">hybrid</div>
+                                    <small>Tavily + DeepSeek</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">品种模板</div>
+                                    <div class="metric-value" id="templateCount">4 个</div>
+                                    <small>XAUUSD/USDJPY/EURUSD/BTCUSD</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 缓存层统计 -->
+                    <div class="optimization-section">
+                        <h4 class="section-title"><i class="fas fa-database"></i> 智能缓存层</h4>
+                        <div class="optimization-grid">
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">缓存命中率</div>
+                                    <div class="metric-value" id="cacheHitRate">0%</div>
+                                    <small id="cacheDetails">0 / 0 请求</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                                    <i class="fas fa-memory"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">缓存大小</div>
+                                    <div class="metric-value" id="cacheSize">0 / 100</div>
+                                    <small>TTL: 3600秒</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                    <i class="fas fa-trash-alt"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">LRU 淘汰</div>
+                                    <div class="metric-value" id="cacheEvictions">0</div>
+                                    <small>自动清理过期</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 监控指标 -->
+                    <div class="optimization-section">
+                        <h4 class="section-title"><i class="fas fa-heartbeat"></i> 实时监控指标</h4>
+                        <div class="optimization-grid">
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">API 成功率</div>
+                                    <div class="metric-value success" id="apiSuccessRate">100%</div>
+                                    <small id="apiDetails">0 / 0 请求</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #fdcbf1 0%, #e6dee9 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">平均响应时间</div>
+                                    <div class="metric-value" id="avgResponseTime">0.00s</div>
+                                    <small>阈值: 10s</small>
+                                </div>
+                            </div>
+                            
+                            <div class="opt-metric-card">
+                                <div class="metric-icon" style="background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="metric-info">
+                                    <div class="metric-label">健康状态</div>
+                                    <div class="metric-value success" id="healthStatus">HEALTHY</div>
+                                    <small>实时监控中</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 成本使用情况 -->
+                    <div class="optimization-section">
+                        <h4 class="section-title"><i class="fas fa-coins"></i> 动态成本控制</h4>
+                        <div class="cost-control-grid">
+                            <!-- 今日成本 -->
+                            <div class="cost-card">
+                                <div class="cost-header">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <span>今日成本</span>
+                                </div>
+                                <div class="cost-body">
+                                    <div class="cost-amount" id="todayCost">¥0.00</div>
+                                    <div class="cost-budget">预算: ¥1.00</div>
+                                    <div class="progress-bar" style="margin-top: 10px;">
+                                        <div class="progress-fill success" id="todayCostProgress" style="width: 0%"></div>
+                                    </div>
+                                    <div class="cost-percent" id="todayCostPercent">0%</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 本月成本 -->
+                            <div class="cost-card">
+                                <div class="cost-header">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>本月成本</span>
+                                </div>
+                                <div class="cost-body">
+                                    <div class="cost-amount" id="monthCost">¥0.00</div>
+                                    <div class="cost-budget">预算: ¥30.00</div>
+                                    <div class="progress-bar" style="margin-top: 10px;">
+                                        <div class="progress-fill success" id="monthCostProgress" style="width: 0%"></div>
+                                    </div>
+                                    <div class="cost-percent" id="monthCostPercent">0%</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 节省统计 -->
+                            <div class="cost-card">
+                                <div class="cost-header">
+                                    <i class="fas fa-piggy-bank"></i>
+                                    <span>成本节省</span>
+                                </div>
+                                <div class="cost-body">
+                                    <div class="cost-amount success" id="costSavings">¥0.00</div>
+                                    <div class="cost-budget">缓存命中节省</div>
+                                    <div class="cost-details" style="margin-top: 10px; font-size: 12px; color: #666;">
+                                        <div>预计月度: <strong id="estimatedMonthly">¥2.16</strong></div>
+                                        <div>实际使用: <strong id="actualUsage">0%</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="optimization-actions">
+                        <button class="btn btn-primary btn-sm" onclick="refreshOptimizationStats()">
+                            <i class="fas fa-sync"></i>
+                            <span>刷新统计</span>
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="clearCache()">
+                            <i class="fas fa-trash"></i>
+                            <span>清空缓存</span>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="resetCostStats()">
+                            <i class="fas fa-redo"></i>
+                            <span>重置成本</span>
+                        </button>
+                        <button class="btn btn-info btn-sm" onclick="viewDetailedReport()">
+                            <i class="fas fa-file-alt"></i>
+                            <span>详细报告</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

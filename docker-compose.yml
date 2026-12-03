@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # REST API Server
+  api-server:
+    build: .
+    container_name: ai-trading-api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python -m self_improving_system.api.rest_api
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # WebSocket Server
+  websocket-server:
+    build: .
+    container_name: ai-trading-websocket
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python -m self_improving_system.api.websocket_server
+    restart: unless-stopped
+    networks:
+      - trading-network
+    depends_on:
+      - api-server
+
+  # Frontend (Nginx)
+  frontend:
+    image: nginx:alpine
+    container_name: ai-trading-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./self_improving_system/frontend:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    restart: unless-stopped
+    networks:
+      - trading-network
+    depends_on:
+      - api-server
+      - websocket-server
+
+networks:
+  trading-network:
+    driver: bridge
+
+volumes:
+  logs:
+  data:

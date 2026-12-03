@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进度条测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        #analysisProgress {
+            display: none;
+            margin: 15px 0;
+        }
+        
+        #progressBar {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2>进度条功能测试</h2>
+        <button onclick="testProgress()">测试进度条</button>
+        
+        <div id="analysisProgress">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <i class="fas fa-spinner fa-spin" style="color: #3498db;"></i>
+                <span id="progressText" style="font-size: 14px; color: #666;">正在初始化...</span>
+            </div>
+            <div style="background: #e0e0e0; border-radius: 10px; height: 8px; overflow: hidden;">
+                <div id="progressBar"></div>
+            </div>
+        </div>
+        
+        <div id="result" style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; display: none;">
+        </div>
+    </div>
+    
+    <script>
+        function testProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressContainer = document.getElementById('analysisProgress');
+            const resultDiv = document.getElementById('result');
+            
+            // 显示进度条
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = '正在初始化...';
+            resultDiv.style.display = 'none';
+            
+            console.log('✅ 进度条已显示');
+            
+            // 模拟进度
+            setTimeout(() => updateProgress(10, '获取市场数据...'), 500);
+            setTimeout(() => updateProgress(30, '技术分析中...'), 1500);
+            setTimeout(() => updateProgress(50, '基本面分析中...'), 2500);
+            setTimeout(() => updateProgress(70, '情绪分析中...'), 3500);
+            setTimeout(() => updateProgress(85, '风险评估中...'), 4500);
+            setTimeout(() => updateProgress(95, '决策融合与 AI 预测...'), 5500);
+            setTimeout(() => {
+                updateProgress(100, '分析完成！');
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    resultDiv.style.display = 'block';
+                    resultDiv.innerHTML = '<strong>✅ 测试成功！</strong><br>进度条功能正常工作。';
+                }, 1000);
+            }, 6500);
+        }
+        
+        function updateProgress(percent, text) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            if (progressBar) {
+                progressBar.style.width = percent + '%';
+                console.log(`进度: ${percent}%`);
+            }
+            if (progressText) {
+                progressText.textContent = text;
+            }
+        }
+    </script>
+</body>
+</html>

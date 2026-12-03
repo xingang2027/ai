@@ -1,0 +1,53 @@
+consecutive_loss_protection:
+  enabled: true
+  max_consecutive_losses: 3
+  pause_duration_hours: 24
+  pause_trading_after: 5  # ✅ 方案 A+: 从 4 次提升到 5 次
+  reduce_risk_after: 3    # ✅ 方案 A+: 从 2 次提升到 3 次
+  risk_reduction_factor: 0.7  # ✅ 方案 A+: 从 0.5/0.6 提升到 0.7
+daily_risk:
+  max_daily_loss_percent: 5.0  # 🎯 日内最大亏损5%，触发后强平+暂停至次日06:00
+dynamic_stop_loss:
+  atr_multiplier_sl: 1.5
+  enabled: true
+  max_stop_loss_points: 1200  # ✅ 方案 A+: 从 1500 降到 1200，控制风险
+  min_stop_loss_points: 800   # ✅ 方案 A+: 从 700 提升到 800，避免过紧止损
+  risk_reward_ratio: 2  # ✅ 风险收益比保持 1:2
+forced_liquidation: 2.5
+max_daily_trades: '5'
+max_loss: 2.5
+max_position_pct: 15
+max_position_volume: '2.0'
+max_positions: '3'
+partial_take_profit:
+  check_interval: 10
+  enabled: true
+  levels:
+  - close_percentage: 50
+    description: 第一目标：半仓止盈，止损移至保本
+    level: 1
+    move_sl_to_breakeven: true
+    profit_points: 850
+  - close_percentage: 30
+    description: 第二目标：再平30%，剩余使用移动止损
+    level: 2
+    profit_points: 1500
+    trail_remaining: true
+  - close_percentage: 20
+    description: 第三目标：剩余20%让利润奔跑
+    level: 3
+    use_trailing_stop: true
+pending_order_check_interval: 30
+pending_order_lifetime_minutes: 30
+per_trade_max_loss: 3000  # ✅ 方案 A+: 从 $2,000 提升到 $3,000
+position_management:
+  max_position: 0.25  # ✅ 方案 A+: 从 1.0/0.15 调整到 0.25
+  min_position: 0.05  # ✅ 保持 0.05
+profit_target: 2.5
+risk_per_trade: 0.025  # ✅ 方案 A+: 从 2% 提升到 2.5%，平衡收益和风险
+trailing_stop:
+  activation_points: 1500
+  enabled: true
+  step_size_points: 50
+  trailing_distance_points: 350
+warning_drawdown: 1.5

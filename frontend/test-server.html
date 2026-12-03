@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MT5 服务器配置测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1e293b;
+            color: #f1f5f9;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #cbd5e1;
+        }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: #334155;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            color: #f1f5f9;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #4338ca;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #334155;
+            border-radius: 4px;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>MT5 服务器配置测试</h1>
+    
+    <div class="form-group">
+        <label for="mt5Server">服务器选择：</label>
+        <select id="mt5Server">
+            <option value="MetaQuotes-Demo">MetaQuotes-Demo</option>
+            <option value="ICMarkets-Demo">ICMarkets-Demo</option>
+            <option value="Pepperstone-Demo">Pepperstone-Demo</option>
+            <option value="XMGlobal-Demo">XMGlobal-Demo</option>
+            <option value="Exness-MiniReal">Exness-MiniReal</option>
+            <option value="DooTechnology-Demo">DooTechnology-Demo</option>
+            <option value="custom">— 自定义服务器 —</option>
+        </select>
+        <input type="text" id="customServerInput" 
+               placeholder="输入自定义服务器名称" 
+               style="display: none; margin-top: 10px;">
+    </div>
+    
+    <div class="form-group">
+        <button onclick="addCustomServer()">添加服务器</button>
+        <button onclick="saveConfig()">保存配置</button>
+        <button onclick="loadConfig()">加载配置</button>
+        <button onclick="clearServers()" style="background: #ef4444;">清空所有</button>
+    </div>
+    
+    <div class="result">
+        <h3>测试结果：</h3>
+        <div id="output"></div>
+    </div>
+    
+    <script>
+        // 简化的 CustomServers 实现
+        const CustomServers = {
+            STORAGE_KEY: 'custom_mt5_servers',
+            
+            init: function() {
+                const serverSelect = document.getElementById('mt5Server');
+                const customInput = document.getElementById('customServerInput');
+                
+                serverSelect.addEventListener('change', (e) => {
+                    if (e.target.value === 'custom') {
+                        customInput.style.display = 'block';
+                        customInput.focus();
+                    } else {
+                        customInput.style.display = 'none';
+                    }
+                });
+                
+                this.loadToDropdown();
+                
+                const currentValue = serverSelect.value;
+                const savedServers = this.getSavedServers();
+                if (savedServers.includes(currentValue)) {
+                    serverSelect.value = currentValue;
+                }
+            },
+            
+            getSavedServers: function() {
+                try {
+                    const saved = localStorage.getItem(this.STORAGE_KEY);
+                    return saved ? JSON.parse(saved) : [];
+                } catch (e) {
+                    return [];
+                }
+            },
+            
+            addServer: function(serverName) {
+                if (!serverName || serverName.trim() === '') {
+                    return { success: false, message: '服务器名称不能为空' };
+                }
+                
+                const servers = this.getSavedServers();
+                if (servers.includes(serverName)) {
+                    return { success: false, message: '该服务器已存在' };
+                }
+                
+                servers.push(serverName);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(servers));
+                this.addToDropdown(serverName);
+                
+                return { success: true, message: `已添加服务器：${serverName}` };
+            },
+            
+            addToDropdown: function(serverName) {
+                const serverSelect = document.getElementById('mt5Server');
+                const existing = Array.from(serverSelect.options).some(opt => opt.value === serverName);
+                if (existing) return;
+                
+                const customOption = Array.from(serverSelect.options).find(opt => opt.value === 'custom');
+                if (customOption) {
+                    const newOption = document.createElement('option');
+                    newOption.value = serverName;
+                    newOption.textContent = serverName;
+                    serverSelect.insertBefore(newOption, customOption);
+                }
+            },
+            
+            loadToDropdown: function() {
+                const servers = this.getSavedServers();
+                servers.forEach(server => this.addToDropdown(server));
+            },
+            
+            getCurrentServer: function() {
+                const serverSelect = document.getElementById('mt5Server');
+                const customInput = document.getElementById('customServerInput');
+                
+                if (serverSelect.value === 'custom' && customInput.style.display !== 'none') {
+                    return customInput.value.trim();
+                }
+                
+                return serverSelect.value;
+            },
+            
+            clearAll: function() {
+                localStorage.removeItem(this.STORAGE_KEY);
+                location.reload();
+            }
+        };
+        
+        // 初始化
+        CustomServers.init();
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : '';
+            output.innerHTML += `<div class="${className}">${message}</div>`;
+        }
+        
+        function addCustomServer() {
+            const customInput = document.getElementById('customServerInput');
+            
+            if (customInput.style.display !== 'none' && customInput.value.trim()) {
+                const result = CustomServers.addServer(customInput.value.trim());
+                log(result.message, result.success ? 'success' : 'error');
+                
+                if (result.success) {
+                    customInput.value = '';
+                    document.getElementById('mt5Server').value = result.message.split(':')[1].trim();
+                }
+            } else {
+                const serverName = prompt('请输入要添加的 MT5 服务器名称：');
+                if (serverName && serverName.trim()) {
+                    const result = CustomServers.addServer(serverName.trim());
+                    log(result.message, result.success ? 'success' : 'error');
+                }
+            }
+        }
+        
+        function saveConfig() {
+            const config = {
+                mt5: {
+                    login: document.getElementById('mt5Login')?.value || '12345678',
+                    password: 'test_password',
+                    server: CustomServers.getCurrentServer()
+                }
+            };
+            
+            localStorage.setItem('aiTradingConfig', JSON.stringify(config));
+            log(`配置已保存！当前服务器：${config.mt5.server}`, 'success');
+        }
+        
+        function loadConfig() {
+            const saved = localStorage.getItem('aiTradingConfig');
+            if (saved) {
+                const config = JSON.parse(saved);
+                log(`配置已加载！服务器：${config.mt5.server}`, 'success');
+            } else {
+                log('未找到保存的配置', 'error');
+            }
+        }
+        
+        function clearServers() {
+            if (confirm('确定要清空所有自定义服务器吗？')) {
+                CustomServers.clearAll();
+            }
+        }
+        
+        // 页面加载时显示信息
+        log('页面加载完成，自定义服务器功能已初始化', 'success');
+        const saved = CustomServers.getSavedServers();
+        if (saved.length > 0) {
+            log(`已加载 ${saved.length} 个自定义服务器：${saved.join(', ')}`);
+        }
+    </script>
+</body>
+</html>

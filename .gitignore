@@ -1,0 +1,88 @@
+# ============================================================
+# .gitignore —— D:\ai-public 公开仓库专用
+# 目标远端：https://github.com/xingang2027/ai.git
+# 说明：本快照已剔除历史中的依赖目录与大文件，
+#       此处规则用于防止后续误提交。
+# 路径规则用「/」锚定到仓库根，避免误伤 src/data 一类源码包。
+# ============================================================
+
+# ---------- 1. 密钥与凭据 ----------
+.env
+.env.*
+!.env.example
+config/mt5_config.yaml
+config/secrets.*
+secrets.*
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+*credential*.json
+*token*.json
+account.json
+
+# ---------- 2. Python 环境与构建产物 ----------
+.venv/
+.venv311/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------- 3. 根目录下的数据与运行产物 ----------
+/data/
+/datasets/
+/logs/
+/models/
+/backups/
+/results/
+/reports/
+/exports/
+/archive/
+/tmp/
+/temp/
+config/backups/
+src/backtest/results/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.hst
+*.hc
+*.ex4
+*.ex5
+*.pth
+*.onnx
+*.zip
+*.7z
+
+# ---------- 4. 编辑器与系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 5. 临时文件 ----------
+*.tmp
+*.bak
+*.orig

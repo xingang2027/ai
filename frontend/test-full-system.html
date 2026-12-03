@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 交易系统完整测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-section:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 24px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-box.success {
+            border-left-color: #27ae60;
+            background: #e8f5e9;
+        }
+        
+        .result-box.error {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+        
+        .result-box.warning {
+            border-left-color: #f39c12;
+            background: #fff3e0;
+        }
+        
+        .log-container {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .log-time {
+            color: #95a5a6;
+            margin-right: 10px;
+        }
+        
+        .log-success {
+            color: #2ecc71;
+        }
+        
+        .log-error {
+            color: #e74c3c;
+        }
+        
+        .log-info {
+            color: #3498db;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-running {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-stopped {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .progress-bar.show {
+            display: block;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI 交易系统完整测试</h1>
+            <p>全面测试系统功能：启动、分析、自动交易</p>
+        </div>
+        
+        <div class="content">
+            <!-- 系统状态 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>📊</span>
+                    <span>系统状态</span>
+                    <span id="systemStatusBadge" class="status-badge status-stopped">未运行</span>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="checkSystemStatus()">
+                        <span>🔄</span> 检查状态
+                    </button>
+                    <button class="btn-success" id="startBtn" onclick="startSystem()">
+                        <span>▶️</span> 启动系统
+                    </button>
+                    <button class="btn-danger" id="stopBtn" onclick="stopSystem()" disabled>
+                        <span>⏹️</span> 停止系统
+                    </button>
+                </div>
+                
+                <div class="progress-bar" id="statusProgress">
+                    <div class="progress-fill" id="statusProgressFill"></div>
+                </div>
+                
+                <div class="result-box" id="statusResult"></div>
+            </div>
+            
+            <!-- MT5 连接测试 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>🔗</span>
+                    <span>MT5 连接测试</span>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-info" onclick="testMT5Connection()">
+                        <span>🔌</span> 测试连接
+                    </button>
+                    <button class="btn-info" onclick="getAccountInfo()">
+                        <span>💰</span> 获取账户信息
+                    </button>
+                    <button class="btn-info" onclick="getMarketPrice()">
+                        <span>📈</span> 获取市场价格
+                    </button>
+                </div>
+                
+                <div class="result-box" id="mt5Result"></div>
+            </div>
+            
+            <!-- 多智能体分析 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>🧠</span>
+                    <span>多智能体分析</span>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="runAnalysis()">
+                        <span>🚀</span> 运行分析
+                    </button>
+                    <button class="btn-info" onclick="getAnalysisStats()">
+                        <span>📊</span> 查看统计
+                    </button>
+                </div>
+                
+                <div class="progress-bar" id="analysisProgress">
+                    <div class="progress-fill" id="analysisProgressFill"></div>
+                </div>
+                
+                <div class="result-box" id="analysisResult"></div>
+            </div>
+            
+            <!-- 自动交易 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>🤖</span>
+                    <span>自动交易控制</span>
+                    <span id="autoTradingBadge" class="status-badge status-stopped">已关闭</span>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-success" id="enableAutoBtn" onclick="toggleAutoTrading(true)">
+                        <span>✅</span> 启用自动交易
+                    </button>
+                    <button class="btn-danger" id="disableAutoBtn" onclick="toggleAutoTrading(false)" disabled>
+                        <span>❌</span> 禁用自动交易
+                    </button>
+                    <button class="btn-info" onclick="getAutoTradingStatus()">
+                        <span>📋</span> 查看状态
+                    </button>
+                </div>
+                
+                <div class="result-box" id="autoTradingResult"></div>
+            </div>
+            
+            <!-- 交易日志 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>📝</span>
+                    <span>交易日志</span>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-info" onclick="refreshTradeLog()">
+                        <span>🔄</span> 刷新日志
+                    </button>
+                    <button class="btn-warning" onclick="clearTradeLog()">
+                        <span>🗑️</span> 清空日志
+                    </button>
+                </div>
+                
+                <div class="result-box" id="tradeLogResult"></div>
+            </div>
+            
+            <!-- 实时日志 -->
+            <div class="test-section">
+                <div class="section-title">
+                    <span>📜</span>
+                    <span>实时日志</span>
+                </div>
+                
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry">
+                        <span class="log-time">[等待]</span>
+                        <span class="log-info">系统就绪，请开始测试...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let isRunning = false;
+        let autoTradingEnabled = false;
+        
+        // 添加日志
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const time = new Date().toLocaleTimeString('zh-CN');
+            const typeClass = `log-${type}`;
+            
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="${typeClass}">${message}</span>
+            `;
+            
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // 显示结果
+        function showResult(elementId, html, type = 'success') {
+            const resultEl = document.getElementById(elementId);
+            resultEl.className = `result-box show ${type}`;
+            resultEl.innerHTML = html;
+        }
+        
+        // 更新进度条
+        function updateProgress(progressBarId, fillId, percent) {
+            const progressBar = document.getElementById(progressBarId);
+            const progressFill = document.getElementById(fillId);
+            
+            progressBar.classList.add('show');
+            progressFill.style.width = percent + '%';
+            
+            if (percent >= 100) {
+                setTimeout(() => {
+                    progressBar.classList.remove('show');
+                    progressFill.style.width = '0%';
+                }, 1000);
+            }
+        }
+        
+        // 检查系统状态
+        async function checkSystemStatus() {
+            addLog('检查系统状态...', 'info');
+            updateProgress('statusProgress', 'statusProgressFill', 30);
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/status`);
+                const data = await response.json();
+                
+                updateProgress('statusProgress', 'statusProgressFill', 100);
+                
+                isRunning = data.running;
+                
+                const statusBadge = document.getElementById('systemStatusBadge');
+                const startBtn = document.getElementById('startBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                
+                if (data.running) {
+                    statusBadge.textContent = '运行中';
+                    statusBadge.className = 'status-badge status-running';
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    
+                    showResult('statusResult', `
+                        <strong>✅ 系统正在运行</strong><br>
+                        MT5 可用: ${data.mt5_available ? '✅' : '❌'}<br>
+                        MT5 连接: ${data.mt5_connected ? '✅' : '❌'}
+                    `, 'success');
+                    
+                    addLog('系统正在运行', 'success');
+                } else {
+                    statusBadge.textContent = '未运行';
+                    statusBadge.className = 'status-badge status-stopped';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    
+                    showResult('statusResult', `
+                        <strong>⚪ 系统未运行</strong><br>
+                        MT5 可用: ${data.mt5_available ? '✅' : '❌'}<br>
+                        点击"启动系统"按钮开始
+                    `, 'warning');
+                    
+                    addLog('系统未运行', 'info');
+                }
+            } catch (error) {
+                updateProgress('statusProgress', 'statusProgressFill', 100);
+                showResult('statusResult', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`检查状态失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 启动系统
+        async function startSystem() {
+            addLog('正在启动系统...', 'info');
+            updateProgress('statusProgress', 'statusProgressFill', 20);
+            
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<span>⏳</span> 启动中...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/start`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                
+                updateProgress('statusProgress', 'statusProgressFill', 60);
+                
+                const data = await response.json();
+                
+                updateProgress('statusProgress', 'statusProgressFill', 100);
+                
+                if (data.success) {
+                    isRunning = true;
+                    
+                    document.getElementById('systemStatusBadge').textContent = '运行中';
+                    document.getElementById('systemStatusBadge').className = 'status-badge status-running';
+                    document.getElementById('stopBtn').disabled = false;
+                    
+                    startBtn.innerHTML = '<span>▶️</span> 启动系统';
+                    
+                    showResult('statusResult', `
+                        <strong>✅ 系统启动成功！</strong><br>
+                        MT5 连接: ${data.data.mt5_connected}<br>
+                        账户: ${data.data.account_login}<br>
+                        服务器: ${data.data.server}<br>
+                        余额: $${data.data.account_balance.toFixed(2)}
+                    `, 'success');
+                    
+                    addLog('✅ 系统启动成功', 'success');
+                    addLog(`账户: ${data.data.account_login}, 余额: $${data.data.account_balance.toFixed(2)}`, 'info');
+                } else {
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = '<span>▶️</span> 启动系统';
+                    
+                    showResult('statusResult', `<strong>❌ 启动失败:</strong> ${data.error || data.message}`, 'error');
+                    addLog(`启动失败: ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                updateProgress('statusProgress', 'statusProgressFill', 100);
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<span>▶️</span> 启动系统';
+                
+                showResult('statusResult', `<strong>❌ 网络错误:</strong> ${error.message}`, 'error');
+                addLog(`网络错误: ${error.message}`, 'error');
+            }
+        }
+        
+        // 停止系统
+        async function stopSystem() {
+            if (!confirm('确定要停止系统吗？')) return;
+            
+            addLog('正在停止系统...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/stop`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isRunning = false;
+                    
+                    document.getElementById('systemStatusBadge').textContent = '未运行';
+                    document.getElementById('systemStatusBadge').className = 'status-badge status-stopped';
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                    
+                    showResult('statusResult', '<strong>✅ 系统已停止</strong>', 'success');
+                    addLog('✅ 系统已停止', 'success');
+                } else {
+                    showResult('statusResult', `<strong>❌ 停止失败:</strong> ${data.error}`, 'error');
+                    addLog(`停止失败: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('statusResult', `<strong>❌ 网络错误:</strong> ${error.message}`, 'error');
+                addLog(`网络错误: ${error.message}`, 'error');
+            }
+        }
+        
+        // 测试 MT5 连接
+        async function testMT5Connection() {
+            addLog('测试 MT5 连接...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/system/status`);
+                const data = await response.json();
+                
+                if (data.mt5_connected) {
+                    showResult('mt5Result', `
+                        <strong>✅ MT5 连接正常</strong><br>
+                        状态: 已连接<br>
+                        可用: ${data.mt5_available ? '是' : '否'}
+                    `, 'success');
+                    addLog('✅ MT5 连接正常', 'success');
+                } else {
+                    showResult('mt5Result', `
+                        <strong>❌ MT5 未连接</strong><br>
+                        请先启动系统
+                    `, 'error');
+                    addLog('❌ MT5 未连接', 'error');
+                }
+            } catch (error) {
+                showResult('mt5Result', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`测试连接失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 获取账户信息
+        async function getAccountInfo() {
+            addLog('获取账户信息...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/account/info`);
+                const data = await response.json();
+                
+                showResult('mt5Result', `
+                    <strong>✅ 账户信息</strong><br>
+                    余额: $${(data.balance || 0).toFixed(2)}<br>
+                    净值: $${(data.equity || 0).toFixed(2)}<br>
+                    盈亏: $${(data.profit || 0).toFixed(2)}<br>
+                    回撤: ${(data.drawdown || 0).toFixed(2)}%<br>
+                    日盈亏: ${(data.daily_pnl_pct || 0).toFixed(2)}%
+                `, 'success');
+                
+                addLog(`✅ 账户余额: $${(data.balance || 0).toFixed(2)}`, 'success');
+            } catch (error) {
+                showResult('mt5Result', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`获取账户信息失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 获取市场价格
+        async function getMarketPrice() {
+            addLog('获取市场价格...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/market/price?symbol=XAUUSD`);
+                const data = await response.json();
+                
+                showResult('mt5Result', `
+                    <strong>✅ XAUUSD 价格</strong><br>
+                    Bid: ${data.bid.toFixed(5)}<br>
+                    Ask: ${data.ask.toFixed(5)}<br>
+                    Spread: ${(data.ask - data.bid).toFixed(5)}
+                `, 'success');
+                
+                addLog(`✅ XAUUSD: Bid=${data.bid.toFixed(2)}, Ask=${data.ask.toFixed(2)}`, 'success');
+            } catch (error) {
+                showResult('mt5Result', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`获取价格失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 运行多智能体分析
+        async function runAnalysis() {
+            if (!isRunning) {
+                showResult('analysisResult', '<strong>⚠️ 请先启动系统</strong>', 'warning');
+                addLog('⚠️ 系统未启动，无法进行分析', 'warning');
+                return;
+            }
+            
+            addLog('🚀 开始多智能体分析...', 'info');
+            updateProgress('analysisProgress', 'analysisProgressFill', 10);
+            
+            const analysisResult = document.getElementById('analysisResult');
+            analysisResult.className = 'result-box show';
+            analysisResult.innerHTML = '<strong>⏳ 分析中...</strong><br>请耐心等待（约 40-50 秒）';
+            
+            // 模拟进度
+            setTimeout(() => updateProgress('analysisProgress', 'analysisProgressFill', 30), 5000);
+            setTimeout(() => updateProgress('analysisProgress', 'analysisProgressFill', 50), 15000);
+            setTimeout(() => updateProgress('analysisProgress', 'analysisProgressFill', 70), 25000);
+            setTimeout(() => updateProgress('analysisProgress', 'analysisProgressFill', 90), 35000);
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/run`);
+                const data = await response.json();
+                
+                updateProgress('analysisProgress', 'analysisProgressFill', 100);
+                
+                if (data.decision) {
+                    const decisionEmoji = data.decision === 'BUY' ? '🟢' : (data.decision === 'SELL' ? '🔴' : '⚪');
+                    const positionSize = data.position_size ? data.position_size.toFixed(2) : 'N/A';
+                    
+                    showResult('analysisResult', `
+                        <strong>${decisionEmoji} 分析完成</strong><br>
+                        决策: ${data.decision}<br>
+                        置信度: ${(data.confidence * 100).toFixed(1)}%<br>
+                        建议仓位: ${positionSize} 手<br>
+                        AI 预测: ${data.ai_prediction !== undefined ? data.ai_prediction : 'N/A'}
+                    `, 'success');
+                    
+                    addLog(`✅ 分析完成: ${data.decision}, 置信度: ${(data.confidence * 100).toFixed(1)}%`, 'success');
+                    
+                    // 如果启用了自动交易，提示检查订单
+                    if (autoTradingEnabled && (data.decision === 'BUY' || data.decision === 'SELL')) {
+                        addLog('🤖 自动交易已启用，检查 MT5 是否有新订单', 'info');
+                        setTimeout(() => refreshTradeLog(), 2000);
+                    }
+                } else {
+                    showResult('analysisResult', `
+                        <strong>⚪ 无明确信号</strong><br>
+                        ${data.message || '市场条件不明确，建议观望'}
+                    `, 'warning');
+                    
+                    addLog('⚪ 无明确交易信号', 'info');
+                }
+            } catch (error) {
+                updateProgress('analysisProgress', 'analysisProgressFill', 100);
+                showResult('analysisResult', `<strong>❌ 分析失败:</strong> ${error.message}`, 'error');
+                addLog(`分析失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 获取分析统计
+        async function getAnalysisStats() {
+            addLog('获取分析统计...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/stats`);
+                const data = await response.json();
+                
+                showResult('analysisResult', `
+                    <strong>📊 分析统计</strong><br>
+                    总分析次数: ${data.total_analyses || 0}<br>
+                    BUY 信号: ${data.buy_signals || 0}<br>
+                    SELL 信号: ${data.sell_signals || 0}<br>
+                    HOLD 信号: ${data.hold_signals || 0}
+                `, 'success');
+                
+                addLog('✅ 统计信息已更新', 'success');
+            } catch (error) {
+                showResult('analysisResult', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`获取统计失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 切换自动交易
+        async function toggleAutoTrading(enabled) {
+            addLog(`${enabled ? '启用' : '禁用'}自动交易...`, 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/trading/auto`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({enabled: enabled})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    autoTradingEnabled = enabled;
+                    
+                    const badge = document.getElementById('autoTradingBadge');
+                    const enableBtn = document.getElementById('enableAutoBtn');
+                    const disableBtn = document.getElementById('disableAutoBtn');
+                    
+                    if (enabled) {
+                        badge.textContent = '已开启';
+                        badge.className = 'status-badge status-running';
+                        enableBtn.disabled = true;
+                        disableBtn.disabled = false;
+                        
+                        showResult('autoTradingResult', '<strong>✅ 自动交易已启用</strong><br>系统将自动执行交易信号', 'success');
+                        addLog('✅ 自动交易已启用', 'success');
+                    } else {
+                        badge.textContent = '已关闭';
+                        badge.className = 'status-badge status-stopped';
+                        enableBtn.disabled = false;
+                        disableBtn.disabled = true;
+                        
+                        showResult('autoTradingResult', '<strong>⚪ 自动交易已禁用</strong><br>系统仅生成信号，不执行交易', 'warning');
+                        addLog('⚪ 自动交易已禁用', 'info');
+                    }
+                } else {
+                    showResult('autoTradingResult', `<strong>❌ 操作失败:</strong> ${data.error}`, 'error');
+                    addLog(`操作失败: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('autoTradingResult', `<strong>❌ 网络错误:</strong> ${error.message}`, 'error');
+                addLog(`网络错误: ${error.message}`, 'error');
+            }
+        }
+        
+        // 获取自动交易状态
+        async function getAutoTradingStatus() {
+            addLog('获取自动交易状态...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/trading/auto`);
+                const data = await response.json();
+                
+                autoTradingEnabled = data.enabled;
+                
+                const badge = document.getElementById('autoTradingBadge');
+                const enableBtn = document.getElementById('enableAutoBtn');
+                const disableBtn = document.getElementById('disableAutoBtn');
+                
+                if (data.enabled) {
+                    badge.textContent = '已开启';
+                    badge.className = 'status-badge status-running';
+                    enableBtn.disabled = true;
+                    disableBtn.disabled = false;
+                } else {
+                    badge.textContent = '已关闭';
+                    badge.className = 'status-badge status-stopped';
+                    enableBtn.disabled = false;
+                    disableBtn.disabled = true;
+                }
+                
+                showResult('autoTradingResult', `
+                    <strong>📋 自动交易状态</strong><br>
+                    状态: ${data.enabled ? '✅ 已开启' : '⚪ 已关闭'}<br>
+                    交易次数: ${data.trade_count || 0}
+                `, 'success');
+                
+                addLog(`自动交易: ${data.enabled ? '已开启' : '已关闭'}, 交易次数: ${data.trade_count || 0}`, 'info');
+            } catch (error) {
+                showResult('autoTradingResult', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`获取状态失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 刷新交易日志
+        async function refreshTradeLog() {
+            addLog('刷新交易日志...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/trading/log?limit=20`);
+                const data = await response.json();
+                
+                if (data.trades && data.trades.length > 0) {
+                    let html = `<strong>📝 交易日志 (${data.total} 条)</strong><br><br>`;
+                    html += '<table style="width:100%; border-collapse: collapse;">';
+                    html += '<tr style="background:#f0f0f0;"><th style="padding:8px; border:1px solid #ddd;">时间</th><th style="padding:8px; border:1px solid #ddd;">操作</th><th style="padding:8px; border:1px solid #ddd;">手数</th><th style="padding:8px; border:1px solid #ddd;">价格</th><th style="padding:8px; border:1px solid #ddd;">订单号</th></tr>';
+                    
+                    data.trades.slice().reverse().forEach(trade => {
+                        const actionColor = trade.action === 'BUY' ? '#27ae60' : '#e74c3c';
+                        html += `
+                            <tr>
+                                <td style="padding:8px; border:1px solid #ddd;">${new Date(trade.time).toLocaleString('zh-CN')}</td>
+                                <td style="padding:8px; border:1px solid #ddd; color:${actionColor}; font-weight:bold;">${trade.action}</td>
+                                <td style="padding:8px; border:1px solid #ddd;">${trade.volume.toFixed(2)}</td>
+                                <td style="padding:8px; border:1px solid #ddd;">${trade.price.toFixed(2)}</td>
+                                <td style="padding:8px; border:1px solid #ddd;">${trade.ticket || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += '</table>';
+                    
+                    showResult('tradeLogResult', html, 'success');
+                    addLog(`✅ 交易日志: ${data.total} 条记录`, 'success');
+                } else {
+                    showResult('tradeLogResult', '<strong>📝 暂无交易记录</strong>', 'warning');
+                    addLog('暂无交易记录', 'info');
+                }
+            } catch (error) {
+                showResult('tradeLogResult', `<strong>❌ 错误:</strong> ${error.message}`, 'error');
+                addLog(`获取日志失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 清空交易日志
+        function clearTradeLog() {
+            if (!confirm('确定要清空交易日志吗？')) return;
+            
+            document.getElementById('tradeLogResult').innerHTML = '';
+            addLog('🗑️ 交易日志已清空', 'info');
+        }
+        
+        // 页面加载时检查状态
+        window.onload = () => {
+            addLog('🚀 测试页面加载完成', 'success');
+            checkSystemStatus();
+            getAutoTradingStatus();
+        };
+    </script>
+</body>
+</html>

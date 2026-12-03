@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自我改进策略系统监控面板</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+        
+        .status-indicator.connected {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .metric-value {
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .strategy-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .strategy-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .strategy-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .strategy-item.active {
+            background: #d1fae5;
+            border-left-color: #10b981;
+        }
+        
+        .strategy-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .strategy-info {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .event-log {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+        
+        .log-time {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+        
+        .log-type {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 自我改进策略系统监控面板</h1>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-indicator" id="wsStatus"></div>
+                    <span id="wsStatusText">未连接</span>
+                </div>
+                <div class="status-item">
+                    <strong>当前策略:</strong>
+                    <span id="currentStrategy">-</span>
+                </div>
+                <div class="status-item">
+                    <strong>市场状态:</strong>
+                    <span id="marketRegime">-</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="grid">
+            <!-- 系统状态卡片 -->
+            <div class="card">
+                <h2>📊 系统状态</h2>
+                <div class="metric">
+                    <span class="metric-label">总策略数</span>
+                    <span class="metric-value" id="totalStrategies">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">活跃策略</span>
+                    <span class="metric-value" id="activeStrategies">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">学习率 (α)</span>
+                    <span class="metric-value" id="learningRate">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">折扣因子 (γ)</span>
+                    <span class="metric-value" id="discountFactor">-</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">探索率 (ε)</span>
+                    <span class="metric-value" id="epsilon">-</span>
+                </div>
+            </div>
+            
+            <!-- 性能指标卡片 -->
+            <div class="card">
+                <h2>📈 性能指标</h2>
+                <div class="metric">
+                    <span class="metric-label">总交易数</span>
+                    <span class="metric-value" id="totalTrades">0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">胜率</span>
+                    <span class="metric-value" id="winRate">0%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">总盈亏</span>
+                    <span class="metric-value" id="totalPnL">$0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">夏普比率</span>
+                    <span class="metric-value" id="sharpeRatio">0</span>
+                </div>
+            </div>
+            
+            <!-- 策略列表卡片 -->
+            <div class="card">
+                <h2>🎯 策略库</h2>
+                <div class="strategy-list" id="strategyList">
+                    <p style="color: #999; text-align: center;">等待数据...</p>
+                </div>
+            </div>
+            
+            <!-- Q值可视化卡片 -->
+            <div class="card">
+                <h2>🎮 Q-Learning状态</h2>
+                <div class="chart-container">
+                    <canvas id="qValueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 事件日志 -->
+        <div class="card">
+            <h2>📝 实时事件日志</h2>
+            <div class="event-log" id="eventLog">
+                <div class="log-entry">
+                    <span class="log-time">--:--:--</span>
+                    <span class="log-type">[系统]</span>
+                    等待WebSocket连接...
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // WebSocket连接
+        let socket = null;
+        let qValueChart = null;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            connectWebSocket();
+            initializeChart();
+        });
+        
+        function connectWebSocket() {
+            const wsUrl = 'ws://localhost:5001';
+            socket = io(wsUrl);
+            
+            socket.on('connect', function() {
+                updateConnectionStatus(true);
+                addLogEntry('系统', '成功连接到WebSocket服务器');
+                
+                // 订阅更新
+                socket.emit('subscribe_strategy_updates');
+                socket.emit('subscribe_performance_updates');
+                socket.emit('subscribe_q_learning_updates');
+            });
+            
+            socket.on('disconnect', function() {
+                updateConnectionStatus(false);
+                addLogEntry('系统', '与WebSocket服务器断开连接');
+            });
+            
+            socket.on('connection_status', function(data) {
+                addLogEntry('连接', data.message);
+            });
+            
+            socket.on('system_status', function(data) {
+                updateSystemStatus(data.data);
+            });
+            
+            socket.on('strategy_update', function(data) {
+                addLogEntry('策略切换', `切换到 ${data.strategy_id} (市场状态: ${data.market_regime})`);
+                document.getElementById('currentStrategy').textContent = data.strategy_id;
+                document.getElementById('marketRegime').textContent = data.market_regime;
+            });
+            
+            socket.on('performance_update', function(data) {
+                updatePerformanceMetrics(data.metrics);
+                addLogEntry('性能更新', `${data.strategy_id}: 胜率=${(data.metrics.win_rate * 100).toFixed(1)}%`);
+            });
+            
+            socket.on('q_learning_update', function(data) {
+                updateQValueChart(data.state, data.q_values);
+                addLogEntry('Q值更新', `状态: ${data.state}`);
+            });
+            
+            socket.on('market_state_update', function(data) {
+                document.getElementById('marketRegime').textContent = data.regime;
+                addLogEntry('市场状态', `${data.regime} (置信度: ${(data.confidence * 100).toFixed(1)}%)`);
+            });
+        }
+        
+        function updateConnectionStatus(connected) {
+            const indicator = document.getElementById('wsStatus');
+            const text = document.getElementById('wsStatusText');
+            
+            if (connected) {
+                indicator.classList.add('connected');
+                text.textContent = '已连接';
+            } else {
+                indicator.classList.remove('connected');
+                text.textContent = '未连接';
+            }
+        }
+        
+        function updateSystemStatus(status) {
+            document.getElementById('totalStrategies').textContent = status.total_strategies || '-';
+            document.getElementById('activeStrategies').textContent = status.active_strategies || '-';
+            document.getElementById('currentStrategy').textContent = status.current_strategy || '-';
+        }
+        
+        function updatePerformanceMetrics(metrics) {
+            document.getElementById('totalTrades').textContent = metrics.total_trades || 0;
+            document.getElementById('winRate').textContent = ((metrics.win_rate || 0) * 100).toFixed(1) + '%';
+            document.getElementById('totalPnL').textContent = '$' + (metrics.total_profit || 0).toFixed(2);
+            document.getElementById('sharpeRatio').textContent = (metrics.sharpe_ratio || 0).toFixed(2);
+        }
+        
+        function initializeChart() {
+            const ctx = document.getElementById('qValueChart').getContext('2d');
+            qValueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Q值',
+                        data: [],
+                        backgroundColor: 'rgba(102, 126, 234, 0.6)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateQValueChart(state, qValues) {
+            if (!qValueChart) return;
+            
+            const strategies = Object.keys(qValues);
+            const values = Object.values(qValues);
+            
+            qValueChart.data.labels = strategies;
+            qValueChart.data.datasets[0].data = values;
+            qValueChart.update();
+        }
+        
+        function addLogEntry(type, message) {
+            const log = document.getElementById('eventLog');
+            const time = new Date().toLocaleTimeString('zh-CN');
+            
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">${time}</span>
+                <span class="log-type">[${type}]</span>
+                ${message}
+            `;
+            
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+            
+            // 限制日志条数
+            while (log.children.length > 50) {
+                log.removeChild(log.firstChild);
+            }
+        }
+    </script>
+</body>
+</html>

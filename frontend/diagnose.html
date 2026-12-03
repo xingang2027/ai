@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+        .test-item.success {
+            border-left-color: #27ae60;
+            background: #e8f5e9;
+        }
+        .test-item.error {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+        .test-item.warning {
+            border-left-color: #f39c12;
+            background: #fff3e0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔍 AI 交易系统功能诊断</h2>
+        
+        <div>
+            <button onclick="runAllTests()">运行全部测试</button>
+            <button onclick="checkDOMElements()">检查 DOM 元素</button>
+            <button onclick="checkJSFunctions()">检查 JS 函数</button>
+            <button onclick="testAPI()">测试 API</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        function addResult(html, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-item ${type}`;
+            div.innerHTML = html;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        function checkDOMElements() {
+            clearResults();
+            addResult('<strong>🔍 检查 DOM 元素...</strong>', 'info');
+            
+            const elements = [
+                { id: 'tradeExecutionDetails', name: '交易执行详情面板' },
+                { id: 'entryPrice', name: '入场价格显示' },
+                { id: 'slPrice', name: '止损价格显示' },
+                { id: 'tpPrice', name: '止盈价格显示' },
+                { id: 'orderTicket', name: '订单号显示' },
+                { id: 'riskRewardRatio', name: '风险收益比显示' },
+                { id: 'executionTime', name: '执行时间显示' },
+                { id: 'orderExecutionType', name: '订单类型选择框' },
+                { id: 'limitOrderOffsetGroup', name: '挂单偏移组' },
+                { id: 'limitOrderOffset', name: '挂单偏移输入框' }
+            ];
+            
+            let found = 0;
+            let missing = 0;
+            
+            elements.forEach(el => {
+                const element = document.getElementById(el.id);
+                if (element) {
+                    addResult(`✅ ${el.name} (#${el.id}) - 存在`, 'success');
+                    found++;
+                } else {
+                    addResult(`❌ ${el.name} (#${el.id}) - 不存在`, 'error');
+                    missing++;
+                }
+            });
+            
+            addResult(`<strong>总结：找到 ${found} 个，缺失 ${missing} 个</strong>`, missing === 0 ? 'success' : 'error');
+        }
+        
+        function checkJSFunctions() {
+            clearResults();
+            addResult('<strong>🔍 检查 JavaScript 函数...</strong>', 'info');
+            
+            const functions = [
+                { name: 'displayTradeExecution', desc: '显示交易执行详情' },
+                { name: 'setupOrderTypeListener', desc: '订单类型监听器' },
+                { name: 'toggleAutoTrading', desc: '切换自动交易' },
+                { name: 'refreshTradeLog', desc: '刷新交易日志' },
+                { name: 'runAnalysis', desc: '运行分析' }
+            ];
+            
+            let found = 0;
+            let missing = 0;
+            
+            functions.forEach(func => {
+                if (typeof window[func.name] === 'function') {
+                    addResult(`✅ ${func.desc} (${func.name}) - 已定义`, 'success');
+                    found++;
+                } else {
+                    addResult(`❌ ${func.desc} (${func.name}) - 未定义`, 'error');
+                    missing++;
+                }
+            });
+            
+            addResult(`<strong>总结：找到 ${found} 个，缺失 ${missing} 个</strong>`, missing === 0 ? 'success' : 'error');
+        }
+        
+        async function testAPI() {
+            clearResults();
+            addResult('<strong>🔍 测试 API 端点...</strong>', 'info');
+            
+            try {
+                // 测试系统状态
+                const statusResponse = await fetch(`${API_BASE}/api/system/status`);
+                const statusData = await statusResponse.json();
+                addResult(`✅ /api/system/status - 正常<br>运行中: ${statusData.running}`, 'success');
+                
+                // 测试账户信息
+                const accountResponse = await fetch(`${API_BASE}/api/account/info`);
+                const accountData = await accountResponse.json();
+                addResult(`✅ /api/account/info - 正常<br>余额: $${accountData.balance}`, 'success');
+                
+                // 测试自动交易状态
+                const autoTradingResponse = await fetch(`${API_BASE}/api/trading/auto`);
+                const autoTradingData = await autoTradingResponse.json();
+                addResult(`✅ /api/trading/auto - 正常<br>自动交易: ${autoTradingData.enabled ? '开启' : '关闭'}`, 'success');
+                
+                // 测试交易日志
+                const tradeLogResponse = await fetch(`${API_BASE}/api/trading/log?limit=5`);
+                const tradeLogData = await tradeLogResponse.json();
+                addResult(`✅ /api/trading/log - 正常<br>交易记录数: ${tradeLogData.total}`, 'success');
+                
+            } catch (error) {
+                addResult(`❌ API 测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        async function runAllTests() {
+            clearResults();
+            addResult('<strong>🚀 运行全部测试...</strong>', 'info');
+            
+            checkDOMElements();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            checkJSFunctions();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testAPI();
+        }
+        
+        // 页面加载时自动运行
+        window.onload = () => {
+            runAllTests();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易品种选择器测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        
+        .test-result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+        
+        .test-result h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .result-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .success-message {
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            color: #155724;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 交易品种选择器测试</h1>
+        <p class="subtitle">测试品种选择、保存和加载功能</p>
+        
+        <div class="form-group">
+            <label for="tradingSymbol">
+                <i class="fas fa-chart-line"></i> 交易品种 <span style="color: red;">*</span>
+            </label>
+            <select id="tradingSymbol" required>
+                <option value="">— 请选择交易品种 —</option>
+                <option value="XAUUSD.s">黄金 (XAUUSD.s)</option>
+                <option value="XAGUSD.s">白银 (XAGUSD.s)</option>
+                <option value="EURUSD">欧元/美元 (EURUSD)</option>
+                <option value="GBPUSD">英镑/美元 (GBPUSD)</option>
+                <option value="USDJPY">美元/日元 (USDJPY)</option>
+                <option value="AUDUSD">澳元/美元 (AUDUSD)</option>
+                <option value="USDCAD">美元/加元 (USDCAD)</option>
+                <option value="NZDUSD">纽元/美元 (NZDUSD)</option>
+                <option value="USDCHF">美元/瑞郎 (USDCHF)</option>
+                <option value="BTCUSD">比特币 (BTCUSD)</option>
+                <option value="ETHUSD">以太坊 (ETHUSD)</option>
+                <option value="NAS100">纳斯达克100 (NAS100)</option>
+                <option value="US30">道琼斯30 (US30)</option>
+                <option value="SPX500">标普500 (SPX500)</option>
+                <option value="custom">— 自定义品种 —</option>
+            </select>
+            <input type="text" id="customSymbolInput" 
+                   placeholder="输入自定义品种名称（如：XAUUSD, EURUSD等）" 
+                   style="display: none; margin-top: 8px;">
+            <p class="info-text">
+                💡 DooTechnology服务器需要.s后缀，其他服务器使用标准名称<br>
+                📌 您的选择会自动保存，下次访问时自动恢复
+            </p>
+        </div>
+        
+        <button onclick="testSave()">💾 测试保存</button>
+        <button onclick="testLoad()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); margin-top: 10px;">📂 测试加载</button>
+        <button onclick="clearStorage()" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); margin-top: 10px;">🗑️ 清除缓存</button>
+        
+        <div class="test-result">
+            <h3>📊 测试结果</h3>
+            <div class="result-item">
+                <span class="result-label">当前选择的品种:</span>
+                <span class="result-value" id="currentSymbol">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">localStorage中的值:</span>
+                <span class="result-value" id="storedSymbol">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">是否为自定义品种:</span>
+                <span class="result-value" id="isCustom">-</span>
+            </div>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            ✅ 操作成功！
+        </div>
+    </div>
+    
+    <script>
+        const symbolSelect = document.getElementById('tradingSymbol');
+        const customSymbolInput = document.getElementById('customSymbolInput');
+        const currentSymbolEl = document.getElementById('currentSymbol');
+        const storedSymbolEl = document.getElementById('storedSymbol');
+        const isCustomEl = document.getElementById('isCustom');
+        const successMessage = document.getElementById('successMessage');
+        
+        // 监听品种选择变化
+        symbolSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customSymbolInput.style.display = 'block';
+                customSymbolInput.focus();
+            } else {
+                customSymbolInput.style.display = 'none';
+                customSymbolInput.value = '';
+            }
+            updateDisplay();
+        });
+        
+        customSymbolInput.addEventListener('input', function() {
+            updateDisplay();
+        });
+        
+        function updateDisplay() {
+            let selectedSymbol = symbolSelect.value;
+            if (selectedSymbol === 'custom' && customSymbolInput.value.trim()) {
+                selectedSymbol = customSymbolInput.value.trim();
+            }
+            
+            currentSymbolEl.textContent = selectedSymbol || '-';
+            storedSymbolEl.textContent = localStorage.getItem('trading_symbol') || '-';
+            isCustomEl.textContent = selectedSymbol === 'custom' ? '是' : '否';
+        }
+        
+        function testSave() {
+            let selectedSymbol = symbolSelect.value;
+            if (selectedSymbol === 'custom' && customSymbolInput.value.trim()) {
+                selectedSymbol = customSymbolInput.value.trim();
+            }
+            
+            if (!selectedSymbol || selectedSymbol === '') {
+                showSuccess('❌ 请先选择一个品种！', true);
+                return;
+            }
+            
+            localStorage.setItem('trading_symbol', selectedSymbol);
+            console.log(`✅ 已保存品种选择: ${selectedSymbol}`);
+            updateDisplay();
+            showSuccess(`✅ 品种 "${selectedSymbol}" 已成功保存到本地存储！`);
+        }
+        
+        function testLoad() {
+            const savedSymbol = localStorage.getItem('trading_symbol');
+            
+            if (!savedSymbol) {
+                showSuccess('⚠️ 没有保存的品种数据', true);
+                return;
+            }
+            
+            // 检查是否在选项中
+            const optionExists = Array.from(symbolSelect.options).some(opt => opt.value === savedSymbol);
+            
+            if (optionExists) {
+                symbolSelect.value = savedSymbol;
+                customSymbolInput.style.display = 'none';
+                customSymbolInput.value = '';
+            } else {
+                // 如果是自定义品种
+                symbolSelect.value = 'custom';
+                customSymbolInput.style.display = 'block';
+                customSymbolInput.value = savedSymbol;
+            }
+            
+            updateDisplay();
+            showSuccess(`✅ 已加载保存的品种: ${savedSymbol}`);
+        }
+        
+        function clearStorage() {
+            localStorage.removeItem('trading_symbol');
+            symbolSelect.value = '';
+            customSymbolInput.style.display = 'none';
+            customSymbolInput.value = '';
+            updateDisplay();
+            showSuccess('🗑️ 已清除本地存储的品种数据');
+        }
+        
+        function showSuccess(message, isError = false) {
+            successMessage.textContent = message;
+            successMessage.style.background = isError ? '#f8d7da' : '#d4edda';
+            successMessage.style.borderColor = isError ? '#f5c6cb' : '#c3e6cb';
+            successMessage.style.color = isError ? '#721c24' : '#155724';
+            successMessage.classList.add('show');
+            
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 初始化显示
+        updateDisplay();
+        
+        // 页面加载时尝试恢复上次选择
+        window.addEventListener('load', function() {
+            const savedSymbol = localStorage.getItem('trading_symbol');
+            if (savedSymbol) {
+                testLoad();
+            }
+        });
+    </script>
+</body>
+</html>

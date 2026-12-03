@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>白龙马AI交易分析系统 - 多Agent分析团队</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        
+        .mt5-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            transition: all 0.3s ease;
+        }
+        
+        .status-dot.online {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        .status-dot.offline {
+            background: #ef4444;
+        }
+        
+        .mt5-status.connected {
+            background: rgba(16, 185, 129, 0.2);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #10b981;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        /* 配置面板 */
+        .config-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .config-panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .config-item label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .config-item input,
+        .config-item select {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .config-item input:focus,
+        .config-item select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .config-item select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* 工作流显示区 */
+        .workflow-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .workflow-panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phases-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .phase-card {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .phase-card.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.15);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .phase-card.completed {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .phase-card.pending {
+            opacity: 0.5;
+        }
+        
+        .phase-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .phase-card.completed .phase-number {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .phase-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .phase-desc {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .phase-agents {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .agent-badge {
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        /* 进度条 */
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+        
+        /* 结果显示区 */
+        .results-panel {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+        
+        /* 团队成员列表 */
+        .team-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .team-panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .agent-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .agent-item.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.15);
+        }
+        
+        .agent-item.completed {
+            border-color: #10b981;
+        }
+        
+        .agent-avatar {
+            font-size: 1.8rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .agent-info {
+            flex: 1;
+        }
+        
+        .agent-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .agent-role {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .agent-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6b7280;
+        }
+        
+        .agent-status.busy {
+            background: #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .agent-status.completed {
+            background: #10b981;
+        }
+        
+        .agent-status.idle {
+            background: #6b7280;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 分析结果详情 */
+        .result-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 400px;
+        }
+        
+        .result-panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .result-content {
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .result-content strong {
+            color: #667eea;
+        }
+        
+        .result-content em {
+            color: #10b981;
+        }
+        
+        /* 最终建议卡片 */
+        .final-recommendation {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #667eea;
+            text-align: center;
+        }
+        
+        .final-recommendation.buy {
+            border-color: #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+        }
+        
+        .final-recommendation.sell {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%);
+        }
+        
+        .final-recommendation.hold {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%);
+        }
+        
+        .recommendation-badge {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-text {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation-confidence {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .results-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .team-panel {
+                max-height: 300px;
+            }
+        }
+        
+        /* Toast通知 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .toast.info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⭐ 白龙马AI交易分析系统</h1>
+        <p>13位专业分析师团队 | 5阶段智能决策流程</p>
+        <!-- MT5状态指示器 -->
+        <div class="mt5-status" id="mt5Status">
+            <span class="status-dot offline"></span>
+            <span>MT5 未连接</span>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <!-- MT5配置面板 -->
+        <div class="config-panel">
+            <h2>📊 MT5真实账户</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>MT5账号</label>
+                    <input type="text" id="mt5Login" placeholder="MT5账号">
+                </div>
+                <div class="config-item">
+                    <label>MT5密码</label>
+                    <input type="password" id="mt5Password" placeholder="MT5密码">
+                </div>
+                <div class="config-item">
+                    <label>服务器</label>
+                    <input type="text" id="mt5Server" placeholder="MT5服务器">
+                </div>
+                <div class="config-item">
+                    <label>交易标的</label>
+                    <input type="text" id="mt5Symbol" value="XAUUSD" placeholder="如: XAUUSD">
+                </div>
+                <div class="config-item" style="grid-column: span 2;">
+                    <label style="visibility: hidden;">按钮</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" id="connectMt5Btn" onclick="connectMT5()">
+                            <span>🔗</span> 连接MT5
+                        </button>
+                        <button class="btn btn-secondary" id="disconnectMt5Btn" onclick="disconnectMT5()" disabled>
+                            <span>🔌</span> 断开连接
+                        </button>
+                        <button class="btn btn-secondary" id="refreshPriceBtn" onclick="refreshPrice()" disabled>
+                            <span>🔄</span> 获取实时价格
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- MT5账户信息 -->
+            <div class="mt5-info-panel" id="mt5InfoPanel" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">账户余额</span>
+                        <span class="info-value" id="mt5Balance">$0.00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">账户净值</span>
+                        <span class="info-value" id="mt5Equity">$0.00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">浮动盈亏</span>
+                        <span class="info-value" id="mt5Profit">$0.00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">当前价格</span>
+                        <span class="info-value" id="mt5Price">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LLM配置面板 -->
+        <div class="config-panel">
+            <h2>🤖 LLM配置</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>深度推理模型</label>
+                    <select id="deepModelSelect">
+                        <option value="deepseek-chat">DeepSeek Chat</option>
+                        <option value="gpt-4">GPT-4</option>
+                        <option value="claude-3">Claude 3</option>
+                        <option value="gemini-pro">Gemini Pro</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label>快速推理模型</label>
+                    <select id="fastModelSelect">
+                        <option value="deepseek-fast">DeepSeek Fast</option>
+                        <option value="gpt-3.5">GPT-3.5 Turbo</option>
+                        <option value="claude-2">Claude 2</option>
+                        <option value="llama-3">Llama 3</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label>推理温度</label>
+                    <input type="range" id="temperatureInput" min="0.1" max="1.0" step="0.1" value="0.7">
+                    <span id="temperatureValue">0.7</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分析配置面板 -->
+        <div class="config-panel">
+            <h2>⚙️ 分析配置</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>交易标的</label>
+                    <input type="text" id="symbolInput" value="XAUUSD" placeholder="如: XAUUSD, EURUSD">
+                </div>
+                <div class="config-item">
+                    <label>当前价格</label>
+                    <input type="number" id="priceInput" value="2345.67" step="0.01" placeholder="当前价格">
+                </div>
+                <div class="config-item">
+                    <label>分析时间</label>
+                    <input type="datetime-local" id="timeInput">
+                </div>
+                <div class="config-item">
+                    <label>执行阶段</label>
+                    <select id="phaseSelect">
+                        <option value="all">完整5阶段分析</option>
+                        <option value="phase1-3">Phase 1-3 (数据采集+辩论+裁决)</option>
+                        <option value="phase1-2">Phase 1-2 (数据采集+多空辩论)</option>
+                        <option value="phase1">仅Phase 1 (数据采集)</option>
+                    </select>
+                </div>
+                <div class="config-item" style="grid-column: span 2;">
+                    <label style="visibility: hidden;">按钮</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" id="startBtn" onclick="startAnalysis()">
+                            <span>🚀</span> 开始分析
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetAnalysis()">
+                            <span>🔄</span> 重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 进度条 -->
+        <div class="progress-text" id="progressText">准备就绪</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        
+        <!-- 工作流显示区 -->
+        <div class="workflow-panel">
+            <h2>📊 分析工作流</h2>
+            <div class="phases-flow" id="phasesFlow">
+                <!-- 动态生成阶段卡片 -->
+            </div>
+        </div>
+        
+        <!-- 结果显示区 -->
+        <div class="results-panel">
+            <!-- 团队成员列表 -->
+            <div class="team-panel">
+                <h3>👥 分析团队</h3>
+                <div class="agent-list" id="agentList">
+                    <!-- 动态生成代理列表 -->
+                </div>
+            </div>
+            
+            <!-- 分析结果详情 -->
+            <div class="result-panel">
+                <h3 id="resultTitle">📝 分析结果</h3>
+                <div class="result-content" id="resultContent">
+                    请点击上方「开始分析」按钮启动分析流程...
+                </div>
+                
+                <!-- 最终建议 -->
+                <div class="final-recommendation" id="finalRecommendation" style="display: none;">
+                    <div class="recommendation-badge" id="recommendationBadge">🤔</div>
+                    <div class="recommendation-text" id="recommendationText">分析中...</div>
+                    <div class="recommendation-confidence" id="recommendationConfidence"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 团队成员数据
+        const teamMembers = [
+            { name: '何执舟', role: '首席策略官', avatar: '⭐', phase: 5, isChief: true },
+            { name: '涂一线', role: '技术分析师', avatar: '📈', phase: 1 },
+            { name: '季本实', role: '基本面分析师', avatar: '📊', phase: 1 },
+            { name: '闻一', role: '新闻分析师', avatar: '📰', phase: 1 },
+            { name: '莫慌言', role: '情绪分析师', avatar: '💬', phase: 1 },
+            { name: '牛正阳', role: '多头研究员', avatar: '🐂', phase: 2 },
+            { name: '熊正寒', role: '空头研究员', avatar: '🐻', phase: 2 },
+            { name: '蔡定锋', role: '研究主管', avatar: '🎯', phase: 3 },
+            { name: '程交远', role: '交易员', avatar: '💼', phase: 4 },
+            { name: '甘为先', role: '激进风险分析师', avatar: '🔥', phase: 5 },
+            { name: '沈行远', role: '保守风险分析师', avatar: '🛡️', phase: 5 },
+            { name: '钟允平', role: '中性风险分析师', avatar: '⚖️', phase: 5 },
+            { name: '严控风', role: '风险主管', avatar: '🔒', phase: 5 }
+        ];
+        
+        const phases = [
+            { number: 1, name: '数据采集', desc: '4分析师并行', agents: ['📈', '📊', '📰', '💬'] },
+            { number: 2, name: '多空辩论', desc: 'Bull vs Bear', agents: ['🐂', '🐻'] },
+            { number: 3, name: '研究裁决', desc: '投资计划制定', agents: ['🎯'] },
+            { number: 4, name: '执行方案', desc: '交易策略制定', agents: ['💼'] },
+            { number: 5, name: '风险评估', desc: '三方风控终裁', agents: ['🔥', '🛡️', '⚖️', '🔒'] }
+        ];
+        
+        let currentResults = {};
+        let isAnalyzing = false;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initAgentList();
+            initPhasesFlow();
+            
+            // 设置默认时间
+            const now = new Date();
+            document.getElementById('timeInput').value = now.toISOString().slice(0, 16);
+            
+            // 温度滑块变化监听
+            document.getElementById('temperatureInput').addEventListener('input', (e) => {
+                document.getElementById('temperatureValue').textContent = e.target.value;
+            });
+            
+            // 检查MT5连接状态
+            checkMt5Status();
+            // 定期检查MT5状态
+            setInterval(checkMt5Status, 5000);
+        });
+        
+        // 检查MT5连接状态
+        async function checkMt5Status() {
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+                updateMt5Status(data.mt5_connected, data);
+            } catch (error) {
+                console.error('检查MT5状态失败:', error);
+            }
+        }
+        
+        // 更新MT5状态显示
+        function updateMt5Status(connected, data = {}) {
+            const statusElement = document.getElementById('mt5Status');
+            const statusDot = statusElement.querySelector('.status-dot');
+            const connectBtn = document.getElementById('connectMt5Btn');
+            const disconnectBtn = document.getElementById('disconnectMt5Btn');
+            const refreshBtn = document.getElementById('refreshPriceBtn');
+            const infoPanel = document.getElementById('mt5InfoPanel');
+            
+            if (connected) {
+                statusDot.classList.remove('offline');
+                statusDot.classList.add('online');
+                statusElement.classList.add('connected');
+                statusElement.innerHTML = '<span class="status-dot online"></span><span>MT5 已连接</span>';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                refreshBtn.disabled = false;
+                
+                // 显示账户信息
+                infoPanel.style.display = 'block';
+                
+                // 如果有账户信息，更新显示
+                if (data.account_info) {
+                    document.getElementById('mt5Balance').textContent = '$' + data.account_info.balance.toLocaleString();
+                    document.getElementById('mt5Equity').textContent = '$' + data.account_info.equity.toLocaleString();
+                    document.getElementById('mt5Profit').textContent = '$' + data.account_info.profit.toLocaleString();
+                }
+            } else {
+                statusDot.classList.remove('online');
+                statusDot.classList.add('offline');
+                statusElement.classList.remove('connected');
+                statusElement.innerHTML = '<span class="status-dot offline"></span><span>MT5 未连接</span>';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                refreshBtn.disabled = true;
+                infoPanel.style.display = 'none';
+            }
+        }
+        
+        // 连接MT5
+        async function connectMT5() {
+            const login = document.getElementById('mt5Login').value;
+            const password = document.getElementById('mt5Password').value;
+            const server = document.getElementById('mt5Server').value;
+            const symbol = document.getElementById('mt5Symbol').value;
+            
+            if (!login || !password || !server) {
+                showToast('请填写完整的MT5账户信息', 'error');
+                return;
+            }
+            
+            const connectBtn = document.getElementById('connectMt5Btn');
+            connectBtn.disabled = true;
+            connectBtn.innerHTML = '<span>⏳</span> 连接中...';
+            
+            try {
+                const response = await fetch('/api/config/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mt5: {
+                            login: parseInt(login),
+                            password: password,
+                            server: server,
+                            symbol: symbol
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const testResult = data.test_result;
+                    if (testResult && testResult.connected) {
+                        showToast('✅ MT5连接成功!', 'success');
+                        
+                        // 更新账户信息（从test_result中获取真实数据）
+                        if (testResult.account_balance !== undefined) {
+                            document.getElementById('mt5Balance').textContent = '$' + testResult.account_balance.toLocaleString();
+                        }
+                        if (testResult.account_equity !== undefined) {
+                            document.getElementById('mt5Equity').textContent = '$' + testResult.account_equity.toLocaleString();
+                        }
+                        if (testResult.account_profit !== undefined) {
+                            document.getElementById('mt5Profit').textContent = '$' + testResult.account_profit.toLocaleString();
+                        }
+                        
+                        // 启动系统
+                        await startSystem();
+                    } else {
+                        showToast('❌ MT5连接失败: ' + (testResult?.error || '未知错误'), 'error');
+                    }
+                } else {
+                    showToast('❌ 保存配置失败: ' + (data.error || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('连接MT5失败:', error);
+                showToast('❌ 网络错误', 'error');
+            } finally {
+                connectBtn.disabled = false;
+                connectBtn.innerHTML = '<span>🔗</span> 连接MT5';
+            }
+        }
+        
+        // 启动系统
+        async function startSystem() {
+            try {
+                const response = await fetch('/api/system/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('✅ 系统启动成功!', 'success');
+                    // 更新账户信息
+                    if (data.data) {
+                        if (data.data.account_balance !== undefined) {
+                            document.getElementById('mt5Balance').textContent = '$' + data.data.account_balance.toLocaleString();
+                        }
+                        if (data.data.account_equity !== undefined) {
+                            document.getElementById('mt5Equity').textContent = '$' + data.data.account_equity.toLocaleString();
+                        }
+                        if (data.data.account_profit !== undefined) {
+                            document.getElementById('mt5Profit').textContent = '$' + data.data.account_profit.toLocaleString();
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('启动系统失败:', error);
+            }
+        }
+        
+        // 断开MT5连接
+        async function disconnectMT5() {
+            try {
+                const response = await fetch('/api/system/stop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('✅ MT5已断开连接', 'success');
+                    updateMt5Status(false);
+                }
+            } catch (error) {
+                console.error('断开MT5失败:', error);
+                showToast('❌ 断开连接失败', 'error');
+            }
+        }
+        
+        // 获取实时价格
+        async function refreshPrice() {
+            const symbol = document.getElementById('mt5Symbol').value || 'XAUUSD';
+            
+            try {
+                const response = await fetch(`/api/price/${symbol}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('mt5Price').textContent = '$' + data.price.toLocaleString();
+                    // 更新分析配置中的价格
+                    document.getElementById('priceInput').value = data.price;
+                    showToast('✅ 价格已更新', 'success');
+                } else {
+                    showToast('❌ 获取价格失败: ' + (data.error || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('获取价格失败:', error);
+                showToast('❌ 网络错误', 'error');
+            }
+        }
+        
+        // 初始化代理列表
+        function initAgentList() {
+            const agentList = document.getElementById('agentList');
+            agentList.innerHTML = teamMembers.map(agent => `
+                <div class="agent-item" data-name="${agent.name}">
+                    <div class="agent-avatar">${agent.avatar}</div>
+                    <div class="agent-info">
+                        <div class="agent-name">${agent.name}</div>
+                        <div class="agent-role">${agent.role}</div>
+                    </div>
+                    <div class="agent-status idle"></div>
+                </div>
+            `).join('');
+        }
+        
+        // 初始化阶段流程
+        function initPhasesFlow() {
+            const phasesFlow = document.getElementById('phasesFlow');
+            phasesFlow.innerHTML = phases.map(phase => `
+                <div class="phase-card pending" data-phase="${phase.number}">
+                    <div class="phase-number">${phase.number}</div>
+                    <div class="phase-name">Phase ${phase.number}</div>
+                    <div class="phase-desc">${phase.name}</div>
+                    <div class="phase-agents">
+                        ${phase.agents.map(a => `<span class="agent-badge">${a}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 开始分析
+        async function startAnalysis() {
+            if (isAnalyzing) return;
+            
+            isAnalyzing = true;
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<span>⏳</span> 分析中...';
+            
+            resetUI();
+            
+            // 获取配置参数
+            const symbol = document.getElementById('symbolInput').value || 'XAUUSD';
+            const price = parseFloat(document.getElementById('priceInput').value) || 2345.67;
+            const phases = document.getElementById('phaseSelect').value;
+            const deepModel = document.getElementById('deepModelSelect').value;
+            const fastModel = document.getElementById('fastModelSelect').value;
+            const temperature = parseFloat(document.getElementById('temperatureInput').value);
+            
+            try {
+                const response = await fetch('/api/analysis/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        symbol: symbol,
+                        price: price,
+                        phases: phases,
+                        llm_config: {
+                            deep_model: deepModel,
+                            fast_model: fastModel,
+                            temperature: temperature
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.results);
+                    showToast('✅ 分析完成!', 'success');
+                } else {
+                    showToast('❌ 分析失败: ' + (data.error || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('分析请求失败:', error);
+                showToast('❌ 网络错误，请检查API服务器', 'error');
+            } finally {
+                isAnalyzing = false;
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<span>🚀</span> 开始分析';
+            }
+        }
+        
+        // 显示结果
+        function displayResults(results) {
+            currentResults = results;
+            
+            // 更新进度
+            updateProgress(100, '分析完成');
+            
+            // 更新阶段状态
+            const phaseMap = {
+                'phase1': 1,
+                'phase2': 2,
+                'phase3': 3,
+                'phase4': 4,
+                'phase5': 5
+            };
+            
+            Object.keys(results).forEach(key => {
+                const phaseNum = phaseMap[key];
+                if (phaseNum) {
+                    markPhaseCompleted(phaseNum);
+                }
+            });
+            
+            // 更新代理状态
+            if (results.phase1) {
+                results.phase1.forEach(r => markAgentCompleted(r.agent_name));
+            }
+            if (results.phase2) {
+                results.phase2.forEach(r => markAgentCompleted(r.agent_name));
+            }
+            if (results.phase3) {
+                markAgentCompleted(results.phase3.agent_name);
+            }
+            if (results.phase4) {
+                markAgentCompleted(results.phase4.agent_name);
+            }
+            if (results.phase5) {
+                markAgentCompleted('甘为先');
+                markAgentCompleted('沈行远');
+                markAgentCompleted('钟允平');
+                markAgentCompleted('严控风');
+            }
+            if (results.final_summary) {
+                markAgentCompleted('何执舟');
+            }
+            
+            // 显示最终摘要
+            if (results.final_summary) {
+                document.getElementById('resultContent').textContent = results.final_summary.content;
+                document.getElementById('resultTitle').textContent = '📝 首席策略官最终报告';
+                
+                // 显示最终建议
+                const rec = results.final_summary.recommendation;
+                const conf = results.final_summary.confidence;
+                showFinalRecommendation(rec, conf);
+            } else if (results.phase5) {
+                document.getElementById('resultContent').textContent = results.phase5.content;
+                document.getElementById('resultTitle').textContent = '📝 风险主管终裁报告';
+            } else if (results.phase4) {
+                document.getElementById('resultContent').textContent = results.phase4.content;
+                document.getElementById('resultTitle').textContent = '📝 交易执行方案';
+            } else if (results.phase3) {
+                document.getElementById('resultContent').textContent = results.phase3.content;
+                document.getElementById('resultTitle').textContent = '📝 研究主管裁决报告';
+            } else if (results.phase2) {
+                document.getElementById('resultContent').textContent = 
+                    results.phase2.map(r => r.content).join('\n\n' + '='.repeat(60) + '\n\n');
+                document.getElementById('resultTitle').textContent = '📝 多空辩论报告';
+            } else if (results.phase1) {
+                document.getElementById('resultContent').textContent = 
+                    results.phase1.map(r => r.content).join('\n\n' + '='.repeat(60) + '\n\n');
+                document.getElementById('resultTitle').textContent = '📝 数据采集报告';
+            }
+        }
+        
+        // 标记阶段完成
+        function markPhaseCompleted(phaseNum) {
+            const phaseCard = document.querySelector(`.phase-card[data-phase="${phaseNum}"]`);
+            if (phaseCard) {
+                phaseCard.classList.remove('pending', 'active');
+                phaseCard.classList.add('completed');
+            }
+        }
+        
+        // 标记代理完成
+        function markAgentCompleted(agentName) {
+            const agentItem = document.querySelector(`.agent-item[data-name="${agentName}"]`);
+            if (agentItem) {
+                const status = agentItem.querySelector('.agent-status');
+                agentItem.classList.add('completed');
+                status.classList.remove('idle', 'busy');
+                status.classList.add('completed');
+            }
+        }
+        
+        // 显示最终建议
+        function showFinalRecommendation(recommendation, confidence) {
+            const recPanel = document.getElementById('finalRecommendation');
+            const badge = document.getElementById('recommendationBadge');
+            const text = document.getElementById('recommendationText');
+            const conf = document.getElementById('recommendationConfidence');
+            
+            recPanel.style.display = 'block';
+            recPanel.className = `final-recommendation ${recommendation.toLowerCase()}`;
+            
+            const badges = {
+                'BUY': '📈',
+                'SELL': '📉',
+                'HOLD': '⚖️'
+            };
+            
+            badge.textContent = badges[recommendation] || '🤔';
+            text.textContent = recommendation;
+            conf.textContent = `置信度: ${(confidence * 100).toFixed(1)}%`;
+        }
+        
+        // 更新进度
+        function updateProgress(percent, text) {
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('progressText').textContent = text;
+        }
+        
+        // 重置分析
+        function resetAnalysis() {
+            resetUI();
+            currentResults = {};
+        }
+        
+        // 重置UI
+        function resetUI() {
+            updateProgress(0, '准备就绪');
+            
+            // 重置阶段状态
+            document.querySelectorAll('.phase-card').forEach(card => {
+                card.className = 'phase-card pending';
+            });
+            
+            // 重置代理状态
+            document.querySelectorAll('.agent-item').forEach(item => {
+                item.classList.remove('completed', 'active');
+                const status = item.querySelector('.agent-status');
+                status.className = 'agent-status idle';
+            });
+            
+            // 重置结果
+            document.getElementById('resultContent').textContent = '请点击上方「开始分析」按钮启动分析流程...';
+            document.getElementById('resultTitle').textContent = '📝 分析结果';
+            
+            // 隐藏最终建议
+            document.getElementById('finalRecommendation').style.display = 'none';
+        }
+        
+        // 显示Toast通知
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // 点击代理查看详情
+        document.getElementById('agentList').addEventListener('click', (e) => {
+            const agentItem = e.target.closest('.agent-item');
+            if (agentItem) {
+                const agentName = agentItem.dataset.name;
+                showAgentDetail(agentName);
+            }
+        });
+        
+        // 显示代理详情
+        function showAgentDetail(agentName) {
+            // 在结果区显示该代理的分析结果
+            let content = `代理: ${agentName}\n\n尚未有分析结果`;
+            
+            // 查找该代理的结果
+            Object.values(currentResults).forEach(phaseResults => {
+                if (Array.isArray(phaseResults)) {
+                    const result = phaseResults.find(r => r.agent_name === agentName);
+                    if (result) {
+                        content = result.content;
+                    }
+                } else if (phaseResults && phaseResults.agent_name === agentName) {
+                    content = phaseResults.content;
+                }
+            });
+            
+            document.getElementById('resultContent').textContent = content;
+            document.getElementById('resultTitle').textContent = `📝 ${agentName} - 分析报告`;
+        }
+    </script>
+</body>
+</html>

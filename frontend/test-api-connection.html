@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 API连接测试工具</h1>
+    
+    <div class="test-card">
+        <h2>测试1: 直接访问API服务器</h2>
+        <p>测试URL: <code>http://localhost:5000/api/account/info</code></p>
+        <button onclick="testDirectAPI()">运行测试</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>测试2: 通过前端页面访问</h2>
+        <p>测试URL: <code>/api/account/info</code> (相对路径)</p>
+        <button onclick="testRelativeAPI()">运行测试</button>
+        <div id="result2"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>测试3: 使用API_BASE_URL配置</h2>
+        <p>模拟前端代码的API请求方式</p>
+        <button onclick="testWithConfig()">运行测试</button>
+        <div id="result3"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>📋 诊断信息</h2>
+        <pre id="diagnostics"></pre>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000';
+
+        // 显示诊断信息
+        document.getElementById('diagnostics').textContent = `
+当前页面URL: ${location.href}
+当前页面主机: ${location.host}
+API_BASE_URL: ${API_BASE_URL}
+浏览器: ${navigator.userAgent}
+        `.trim();
+
+        // 测试1: 直接访问API
+        async function testDirectAPI() {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = '<p>⏳ 正在测试...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/account/info`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ 测试成功！</p>
+                        <p>状态码: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ 测试失败</p>
+                        <p>状态码: ${response.status}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ 网络错误</p>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        // 测试2: 相对路径访问
+        async function testRelativeAPI() {
+            const resultDiv = document.getElementById('result2');
+            resultDiv.innerHTML = '<p>⏳ 正在测试...</p>';
+            
+            try {
+                const response = await fetch('/api/account/info');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ 测试成功（但这不应该发生！）</p>
+                        <p>这意味着API也在端口${location.port}上运行</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ 预期结果 - 相对路径应该失败</p>
+                        <p>状态码: ${response.status} (应该是404)</p>
+                        <p>这证明API不在当前端口上</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ 网络错误（这也是预期的）</p>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        // 测试3: 使用配置
+        async function testWithConfig() {
+            const resultDiv = document.getElementById('result3');
+            resultDiv.innerHTML = '<p>⏳ 正在测试...</p>';
+            
+            try {
+                const url = `${API_BASE_URL}/api/account/info`;
+                console.log(`📡 API请求: ${url}`);
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ 测试成功！</p>
+                    <p>这是前端代码应该使用的方式</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ 测试失败</p>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        // 自动运行测试1
+        window.addEventListener('load', () => {
+            setTimeout(testDirectAPI, 500);
+        });
+    </script>
+</body>
+</html>

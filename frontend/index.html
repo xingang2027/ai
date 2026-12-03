@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 🚫 禁用浏览器缓存 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>白龙马AI交易决策分析系统</title>
+    <link rel="stylesheet" href="css/style.css?v=3.0">
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <!-- 📱 移动端菜单按钮 -->
+            <button class="mobile-menu-btn" onclick="toggleSidebar()" style="display: none; background: none; border: none; color: white; font-size: 1.5rem; margin-right: 10px; cursor: pointer;">
+                <i class="fas fa-bars"></i>
+            </button>
+            <i class="fas fa-dragon"></i>
+            <span class="system-title-glow">白龙马AI交易决策分析系统</span>
+        </div>
+        <div class="nav-status">
+            <span class="status-indicator" id="systemStatus">
+                <i class="fas fa-circle"></i>
+                <span>系统就绪</span>
+            </span>
+            <span class="current-time" id="currentTime">--:--:--</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-primary" id="startBtn" onclick="toggleSystem()">
+                <i class="fas fa-play"></i>
+                <span>启动系统</span>
+            </button>
+            <button class="btn btn-secondary" onclick="saveAllSettings()">
+                <i class="fas fa-save"></i>
+                <span>保存配置</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- 📱 移动端侧边栏遮罩 -->
+        <div class="sidebar-overlay" onclick="toggleSidebar()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;"></div>
+        
+        <!-- Left Sidebar - Settings Panel -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-cog"></i> 参数配置</h3>
+            </div>
+
+            <div class="settings-panel">
+                
+                <!-- Accordion Menu -->
+                <div class="accordion">
+                    <!-- MT5 配置 -->
+                    <div class="accordion-item active">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <i class="fas fa-plug"></i>
+                            <span>MT5 连接配置</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <form id="mt5ConfigForm">
+                                <div class="form-group">
+                                    <label for="mt5Login">
+                                        <i class="fas fa-user"></i> MT5账号 <span style="color: red;">*</span>
+                                    </label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <select id="mt5LoginSelect" style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9rem;">
+                                            <option value="">— 选择已保存的账号 —</option>
+                                        </select>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="clearSavedAccounts()" title="清空所有保存的账号">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <input type="text" id="mt5Login" name="login" 
+                                           placeholder="或手动输入 MT5 账号" required
+                                           style="margin-top: 8px;">
+                                    <small style="color: var(--text-muted); font-size: 0.8rem;">💡 输入新账号后会自动保存，下次可直接选择</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="mt5Password">
+                                        <i class="fas fa-lock"></i> 交易密码 <span style="color: red;">*</span>
+                                    </label>
+                                    <input type="password" id="mt5Password" name="password" 
+                                           placeholder="MT5 密码" required>
+                                    <label class="checkbox-label" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="rememberPassword" style="width: auto; margin: 0;">
+                                        <span style="font-size: 0.85rem; color: var(--text-secondary);">🔒 记住密码（本地加密存储）</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="mt5Server">
+                                        <i class="fas fa-server"></i> 服务器 <span style="color: red;">*</span>
+                                    </label>
+                                    <div class="server-input-group">
+                                        <select id="mt5Server" name="server" required>
+                                            <option value="">— 选择服务器 —</option>
+                                            <option value="MetaQuotes-Demo">MetaQuotes-Demo</option>
+                                            <option value="ICMarkets-Demo">ICMarkets-Demo</option>
+                                            <option value="Pepperstone-Demo">Pepperstone-Demo</option>
+                                            <option value="XMGlobal-Demo">XMGlobal-Demo</option>
+                                            <option value="Exness-MiniReal">Exness-MiniReal</option>
+                                            <option value="DooTechnology-Demo">DooTechnology-Demo</option>
+                                            <option value="custom">— 自定义服务器 —</option>
+                                        </select>
+                                        <input type="text" id="customServerInput" 
+                                               placeholder="输入自定义服务器名称" 
+                                               style="display: none;">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomServer()">
+                                        <i class="fas fa-plus"></i> 添加常用服务器
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 风控配置 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>风险管理配置</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <form id="riskConfigForm">
+                                <h4 class="section-title">日内风险控制</h4>
+                                <div class="form-group">
+                                    <label for="dailyProfitTarget">
+                                        <i class="fas fa-bullseye"></i> 日盈利目标 (%)
+                                    </label>
+                                    <input type="number" id="dailyProfitTarget" name="profit_target" 
+                                           value="2.5" step="0.1" min="0.5" max="10">
+                                    <small>达到此比例后当日停止交易</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dailyMaxLoss">
+                                        <i class="fas fa-exclamation-triangle"></i> 日最大回撤 (%)
+                                    </label>
+                                    <input type="number" id="dailyMaxLoss" name="max_loss" 
+                                           value="2.5" step="0.1" min="0.5" max="10">
+                                    <small>触发后强制平仓并停止交易</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="forcedLiquidation">
+                                        <i class="fas fa-times-circle"></i> 强平线 (%)
+                                    </label>
+                                    <input type="number" id="forcedLiquidation" name="forced_liquidation" 
+                                           value="2.5" step="0.1" min="0.5" max="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="warningDrawdown">
+                                        <i class="fas fa-bell"></i> 预警回撤线 (%)
+                                    </label>
+                                    <input type="number" id="warningDrawdown" name="warning_drawdown" 
+                                           value="1.5" step="0.1" min="0.5" max="5">
+                                </div>
+
+                                <h4 class="section-title">单笔风险控制</h4>
+                                <div class="form-group">
+                                    <label for="perTradeMaxLoss">
+                                        <i class="fas fa-chart-bar"></i> 单笔最大亏损 (%)
+                                    </label>
+                                    <input type="number" id="perTradeMaxLoss" name="per_trade_max_loss" 
+                                           value="1.5" step="0.1" min="0.1" max="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="riskPerTrade">
+                                        <i class="fas fa-percent"></i> 每笔风险 (%)
+                                    </label>
+                                    <input type="number" id="riskPerTrade" name="risk_per_trade" 
+                                           value="1.0" step="0.1" min="0.1" max="3">
+                                </div>
+                                <div class="form-group">
+                                    <label for="maxPositionPct">
+                                        <i class="fas fa-layer-group"></i> 单笔最大仓位 (%)
+                                    </label>
+                                    <input type="number" id="maxPositionPct" name="max_position_pct" 
+                                           value="15" step="1" min="1" max="50">
+                                </div>
+
+                                <h4 class="section-title">交易限制</h4>
+                                <div class="form-group">
+                                    <label for="maxPositions">
+                                        <i class="fas fa-tasks"></i> 同方向最大订单数
+                                    </label>
+                                    <input type="number" id="maxPositions" name="max_positions" 
+                                           value="3" min="1" max="10">
+                                    <small style="color: #6c757d; font-size: 12px;">当持仓手数未超限时生效</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="maxPositionVolume">
+                                        <i class="fas fa-weight-hanging"></i> 同方向最大持仓手数 🎯
+                                    </label>
+                                    <input type="number" id="maxPositionVolume" name="max_position_volume" 
+                                           value="2.0" min="0.1" max="10.0" step="0.1">
+                                    <small style="color: #28a745; font-size: 12px;">✅ 优先级最高：超过此手数将阻止开仓</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="maxDailyTrades">
+                                        <i class="fas fa-calendar-day"></i> 每日最大交易次数
+                                    </label>
+                                    <input type="number" id="maxDailyTrades" name="max_daily_trades" 
+                                           value="5" min="1" max="20">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 止损策略配置 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <i class="fas fa-stop-circle"></i>
+                            <span>止损策略配置</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <form id="stopLossConfigForm">
+                                <h4 class="section-title">移动止损</h4>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="trailingStopEnabled" 
+                                               name="trailing_enabled" checked>
+                                        <span>启用移动止损</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="trailingActivation">
+                                        <i class="fas fa-toggle-on"></i> 激活阈值 (%)
+                                    </label>
+                                    <input type="number" id="trailingActivation" 
+                                           name="trailing_activation" value="1.0" 
+                                           step="0.1" min="0.1" max="5">
+                                    <small>盈利达到此比例后激活移动止损</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="trailingPercent">
+                                        <i class="fas fa-arrows-alt-h"></i> 移动比例 (%)
+                                    </label>
+                                    <input type="number" id="trailingPercent" 
+                                           name="trailing_percent" value="1.5" 
+                                           step="0.1" min="0.1" max="5">
+                                </div>
+
+                                <h4 class="section-title">时间止损</h4>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="timeStopEnabled" 
+                                               name="time_enabled" checked>
+                                        <span>启用时间止损</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="maxHoldingMinutes">
+                                        <i class="fas fa-hourglass-half"></i> 最长持仓时间 (分钟)
+                                    </label>
+                                    <input type="number" id="maxHoldingMinutes" 
+                                           name="max_holding_minutes" value="120" 
+                                           min="15" max="480" step="15">
+                                </div>
+                                <div class="form-group">
+                                    <label for="expectedMoveMinutes">
+                                        <i class="fas fa-clock"></i> 预期走势时间 (分钟)
+                                    </label>
+                                    <input type="number" id="expectedMoveMinutes" 
+                                           name="expected_move_minutes" value="30" 
+                                           min="5" max="120" step="5">
+                                </div>
+
+                                <h4 class="section-title">ATR 波动率止损</h4>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="volatilityStopEnabled" 
+                                               name="volatility_enabled" checked>
+                                        <span>启用 ATR 止损</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="atrMultiplier">
+                                        <i class="fas fa-times"></i> ATR 倍数
+                                    </label>
+                                    <input type="number" id="atrMultiplier" 
+                                           name="atr_multiplier" value="2.0" 
+                                           step="0.1" min="0.5" max="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="atrPeriod">
+                                        <i class="fas fa-list-ol"></i> ATR 周期
+                                    </label>
+                                    <input type="number" id="atrPeriod" 
+                                           name="atr_period" value="14" 
+                                           min="7" max="28">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 仓位管理配置 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <i class="fas fa-calculator"></i>
+                            <span>仓位管理配置</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <form id="positionSizeConfigForm">
+                                <div class="form-group">
+                                    <label for="positionSizingMethod">
+                                        <i class="fas fa-method"></i> 仓位计算方法
+                                    </label>
+                                    <select id="positionSizingMethod" name="method">
+                                        <option value="fixed_fractional">固定分数法 (推荐)</option>
+                                        <option value="kelly">凯利公式 (Kelly Criterion)</option>
+                                        <option value="risk_parity">风险平价模型</option>
+                                    </select>
+                                </div>
+                                <div class="form-group kelly-options" style="display:none;">
+                                    <label for="kellyFraction">
+                                        <i class="fas fa-fraction"></i> 凯利分数
+                                    </label>
+                                    <select id="kellyFraction" name="kelly_fraction">
+                                        <option value="0.25">1/4 凯利 (保守)</option>
+                                        <option value="0.5">半凯利 (适中)</option>
+                                        <option value="1.0">全凯利 (激进)</option>
+                                    </select>
+                                    <small>建议使用 1/4 凯利以降低风险</small>
+                                </div>
+                                <div class="form-group fixed-options">
+                                    <label for="fixedRiskPct">
+                                        <i class="fas fa-percent"></i> 每笔风险比例 (%)
+                                    </label>
+                                    <input type="number" id="fixedRiskPct" 
+                                           name="fixed_risk_pct" value="1.0" 
+                                           step="0.1" min="0.1" max="3">
+                                </div>
+
+                                <h4 class="section-title">假设参数 (用于 Kelly 计算)</h4>
+                                <div class="form-group">
+                                    <label for="assumedWinRate">
+                                        <i class="fas fa-chart-pie"></i> 假设胜率 (%)
+                                    </label>
+                                    <input type="number" id="assumedWinRate" 
+                                           value="55" step="1" min="30" max="80">
+                                </div>
+                                <div class="form-group">
+                                    <label for="assumedProfitRatio">
+                                        <i class="fas fa-balance-scale"></i> 假设盈亏比
+                                    </label>
+                                    <input type="number" id="assumedProfitRatio" 
+                                           value="1.5" step="0.1" min="0.5" max="5">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 交易策略配置 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <i class="fas fa-chess"></i>
+                            <span>交易策略配置</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <form id="strategyConfigForm">
+                                <h4 class="section-title">多周期设置</h4>
+                                <div class="form-group">
+                                    <label for="primaryTimeframe">
+                                        <i class="fas fa-chart-area"></i> 主周期 (趋势判断)
+                                    </label>
+                                    <select id="primaryTimeframe" name="timeframe_primary">
+                                        <option value="H4">4 小时 (H4) - 推荐</option>
+                                        <option value="H1">1 小时 (H1)</option>
+                                        <option value="D1">日线 (D1)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="entryTimeframe">
+                                        <i class="fas fa-crosshairs"></i> 入场周期 (信号触发)
+                                    </label>
+                                    <select id="entryTimeframe" name="timeframe_entry">
+                                        <option value="M5">5 分钟 (M5) - 推荐</option>
+                                        <option value="M15">15 分钟 (M15)</option>
+                                        <option value="M1">1 分钟 (M1)</option>
+                                    </select>
+                                </div>
+
+                                <h4 class="section-title">共振要求</h4>
+                                <div class="form-group">
+                                    <label for="minConfidence">
+                                        <i class="fas fa-star"></i> 最小置信度
+                                    </label>
+                                    <input type="number" id="minConfidence" 
+                                           name="min_confidence" value="0.65" 
+                                           step="0.05" min="0.3" max="0.95">
+                                    <small>低于此值不生成交易信号</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="trendAlignmentRequired" 
+                                               name="trend_alignment_required" checked>
+                                        <span>要求周期趋势对齐</span>
+                                    </label>
+                                </div>
+
+                                <h4 class="section-title">交易时间窗口</h4>
+                                <div class="form-group">
+                                    <label for="tradingStart">
+                                        <i class="fas fa-sun"></i> 开始交易时间
+                                    </label>
+                                    <input type="time" id="tradingStart" 
+                                           name="trading_start" value="00:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tradingEnd">
+                                        <i class="fas fa-moon"></i> 结束交易时间
+                                    </label>
+                                    <input type="time" id="tradingEnd" 
+                                           name="trading_end" value="23:59">
+                                </div>
+                                
+                                <h4 class="section-title">订单执行设置</h4>
+                                <div class="form-group">
+                                    <label for="orderExecutionType">
+                                        <i class="fas fa-exchange-alt"></i> 订单类型
+                                    </label>
+                                    <select id="orderExecutionType" name="order_type">
+                                        <option value="market">市价单 (立即执行)</option>
+                                        <option value="limit">限价单 (挂单执行)</option>
+                                    </select>
+                                    <small>市价单：按当前市场价格立即成交<br>限价单：在指定价格挂单等待成交</small>
+                                </div>
+                                <div class="form-group" id="limitOrderOffsetGroup" style="display:none;">
+                                    <label for="limitOrderOffset">
+                                        <i class="fas fa-arrows-alt-v"></i> 挂单偏移 (点)
+                                    </label>
+                                    <input type="number" id="limitOrderOffset" 
+                                           name="limit_offset" value="5" 
+                                           min="1" max="50" step="1">
+                                    <small>BUY 时：信号价格 - 偏移；SELL 时：信号价格 + 偏移</small>
+                                </div>
+                                
+                                <!-- 🎯 新增: 智能挂单配置 -->
+                                <h4 class="section-title" style="margin-top: 20px;">智能挂单管理</h4>
+                                <div class="form-group">
+                                    <label for="pendingOrderLifetime">
+                                        <i class="fas fa-clock"></i> 挂单有效期 (分钟)
+                                    </label>
+                                    <input type="number" id="pendingOrderLifetime" 
+                                           name="pending_order_lifetime_minutes" value="60" 
+                                           min="15" max="240" step="5">
+                                    <small>限价单未成交后自动删除的时间（15-240分钟）</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pendingOrderCheckInterval">
+                                        <i class="fas fa-sync-alt"></i> 检查间隔 (秒)
+                                    </label>
+                                    <input type="number" id="pendingOrderCheckInterval" 
+                                           name="pending_order_check_interval" value="30" 
+                                           min="10" max="120" step="5">
+                                    <small>系统检查挂单状态的频率（10-120秒）</small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- 动态风险管理配置 -->
+                    <div class="config-section">
+                        <h4><i class="fas fa-shield-alt"></i> 动态风险管理</h4>
+                        <div id="riskManagementForm">
+                            <div class="form-group">
+                                <label for="dynamicSlEnabled">
+                                    <input type="checkbox" id="dynamicSlEnabled" name="enabled" checked> 
+                                    启用动态止损止盈
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="atrMultiplierSl">ATR 止损倍数</label>
+                                <input type="number" id="atrMultiplierSl" name="atr_multiplier_sl" 
+                                       step="0.1" min="1.0" max="5.0" value="2.0">
+                                <small class="help-text">止损 = ATR × 倍数（建议 1.5-3.0）</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="minStopLossPoints">最小止损点数</label>
+                                <input type="number" id="minStopLossPoints" name="min_stop_loss_points" 
+                                       step="50" min="100" max="1000" value="500">
+                                <small class="help-text">防止止损过小（黄金建议 500-1000点）</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="maxStopLossPoints">最大止损点数</label>
+                                <input type="number" id="maxStopLossPoints" name="max_stop_loss_points" 
+                                       step="100" min="500" max="5000" value="2000">
+                                <small class="help-text">防止止损过大（黄金建议 1500-2500点）</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="riskRewardRatio">风险收益比</label>
+                                <input type="number" id="riskRewardRatio" name="risk_reward_ratio" 
+                                       step="0.1" min="1.0" max="5.0" value="2.0">
+                                <small class="help-text">止盈/止损比例（建议 1.5-3.0）</small>
+                            </div>
+                            
+                            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e0e0e0;">
+                            
+                            <h5 style="margin-bottom: 15px; color: #34495e;">
+                                <i class="fas fa-arrows-alt-h"></i> 移动止损
+                            </h5>
+                            
+                            <div class="form-group">
+                                <label for="trailingStopEnabled">
+                                    <input type="checkbox" id="trailingStopEnabled" name="enabled" checked> 
+                                    启用移动止损
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="trailingActivationPoints">激活盈利点数</label>
+                                <input type="number" id="trailingActivationPoints" name="activation_points" 
+                                       step="50" min="100" max="1000" value="300">
+                                <small class="help-text">盈利达到此点数后激活移动止损</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="trailingDistancePoints">追踪距离（点数）</label>
+                                <input type="number" id="trailingDistancePoints" name="trailing_distance_points" 
+                                       step="50" min="100" max="500" value="200">
+                                <small class="help-text">止损与当前价格的距离</small>
+                            </div>
+                            
+                            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e0e0e0;">
+                            
+                            <h5 style="margin-bottom: 15px; color: #34495e;">
+                                <i class="fas fa-layer-group"></i> 分批止盈
+                            </h5>
+                            
+                            <div class="form-group">
+                                <label for="partialTpEnabled">
+                                    <input type="checkbox" id="partialTpEnabled" name="enabled" checked> 
+                                    启用分批止盈
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="level1ProfitPoints">第一级盈利目标（点）</label>
+                                <input type="number" id="level1ProfitPoints" name="level1_profit" 
+                                       step="50" min="200" max="1000" value="400">
+                                <small class="help-text">达到后平仓 50%，止损移至保本</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="level2ProfitPoints">第二级盈利目标（点）</label>
+                                <input type="number" id="level2ProfitPoints" name="level2_profit" 
+                                       step="50" min="400" max="2000" value="800">
+                                <small class="help-text">达到后再平 30%，启用移动止损</small>
+                            </div>
+                            
+                            <button type="button" id="saveRiskConfigBtn" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
+                                <i class="fas fa-save"></i> 保存风控参数
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 导航链接 -->
+                    <div class="config-section" style="margin-top: 20px;">
+                        <h4><i class="fas fa-external-link-alt"></i> 快速导航</h4>
+                        <button class="btn btn-secondary" onclick="window.location.href='about-bailongma.html'" style="width: 100%; margin-top: 10px;">
+                            <i class="fas fa-info-circle"></i> 关于白龙马
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <h2><i class="fas fa-tachometer-alt"></i> 交易仪表板</h2>
+                <div class="account-summary">
+                    <div class="summary-card">
+                        <div class="card-icon balance">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">账户余额</div>
+                            <div class="card-value" id="accountBalance">$10,000.00</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-icon equity">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">当前净值</div>
+                            <div class="card-value" id="accountEquity">$10,000.00</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-icon profit">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">当日盈亏</div>
+                            <div class="card-value" id="dailyProfit">$0.00</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-icon drawdown">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">当前回撤</div>
+                            <div class="card-value" id="currentDrawdown">0.00%</div>
+                        </div>
+                    </div>
+                    <!-- 🎯 第三阶段修复: 新增交易次数卡片 -->
+                    <div class="summary-card">
+                        <div class="card-icon trades">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">今日交易</div>
+                            <div class="card-value" id="tradeCount">0 / 5</div>
+                            <small style="font-size: 0.75rem; color: #999;">已用 / 上限</small>
+                        </div>
+                    </div>
+                    <!-- 🆕 新增: 账户累计盈亏卡片 -->
+                    <div class="summary-card">
+                        <div class="card-icon cumulative-profit">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-label">账户累计盈亏</div>
+                            <div class="card-value" id="cumulativeProfit">$0.00</div>
+                            <small style="font-size: 0.75rem; color: #999;">历史总盈亏</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Status Panel -->
+            <div class="panel risk-status-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-heartbeat"></i> 风险状态监控</h3>
+                    <span class="risk-level-badge" id="riskLevelBadge">NORMAL</span>
+                </div>
+                <div class="panel-content">
+                    <div class="risk-metrics">
+                        <div class="metric">
+                            <div class="metric-label">盈利目标进度</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="profitTargetProgress" style="width: 0%"></div>
+                            </div>
+                            <div class="metric-value" id="profitTargetValue">0% / 2.5%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">剩余亏损预算</div>
+                            <div class="progress-bar danger">
+                                <div class="progress-fill" id="lossBudgetProgress" style="width: 100%"></div>
+                            </div>
+                            <div class="metric-value" id="lossBudgetValue">2.5%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">今日交易次数</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="tradeCountProgress" style="width: 0%"></div>
+                            </div>
+                            <div class="metric-value" id="tradeCountValue">0 / 5</div>
+                        </div>
+                    </div>
+                </div>
+                        </div>
+
+            <!-- 主要功能启用概览面板 -->
+            <div class="panel optimization-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-rocket"></i> 主要功能启用概览</h3>
+                    <span class="badge badge-success">v2.0 已启用</span>
+                </div>
+                <div class="panel-content">
+                    <div class="optimization-grid">
+                        <!-- 智能入场 -->
+                        <div class="opt-card">
+                            <div class="opt-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-crosshairs"></i>
+                            </div>
+                            <div class="opt-info">
+                                <h4>精确入场点计算</h4>
+                                <p>支撑阻力位智能挂单</p>
+                                <div class="opt-status">✅ 已启用</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 动态止损 -->
+                        <div class="opt-card">
+                            <div class="opt-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="opt-info">
+                                <h4>波动率自适应止损</h4>
+                                <p>ATR 倍数 1.5x - 2.5x 自动调整</p>
+                                <div class="opt-status">✅ 已启用</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 动态仓位 -->
+                        <div class="opt-card">
+                            <div class="opt-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="opt-info">
+                                <h4>智能仓位管理</h4>
+                                <p>基于账户余额和风险动态计算</p>
+                                <div class="opt-status">✅ 已启用</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 连续亏损保护 -->
+                        <div class="opt-card">
+                            <div class="opt-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="opt-info">
+                                <h4>连续亏损保护</h4>
+                                <p>2次亏70% / 3次亏50% 风险</p>
+                                <div class="opt-status">✅ 已启用</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 移动止损 + 分批止盈 -->
+                        <div class="opt-card">
+                            <div class="opt-icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="opt-info">
+                                <h4>高级持仓管理</h4>
+                                <p>移动止损 + 三级分批止盈</p>
+                                <div class="opt-status">✅ 已启用</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 当前配置摘要 -->
+                    <div class="config-summary" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <h4 style="margin-bottom: 10px; color: #2c3e50; font-size: 14px;">
+                            <i class="fas fa-info-circle"></i> 当前风控配置
+                        </h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 13px;">
+                            <div><strong>最小止损:</strong> <span id="currentMinSL">600</span> 点</div>
+                            <div><strong>最大止损:</strong> <span id="currentMaxSL">2000</span> 点</div>
+                            <div><strong>风险收益比:</strong> <span id="currentRR">2.0</span>:1</div>
+                            <div><strong>风险比例:</strong> <span id="currentRisk">1.0</span>%</div>
+                            <div><strong>移动止损激活:</strong> <span id="currentTrailingAct">400</span> 点</div>
+                            <div><strong>第一级止盈:</strong> <span id="currentTP1">600</span> 点</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Agent System Panel -->
+            <div class="panel agent-system-panel enhanced-agent-panel">
+                <div class="panel-header agent-panel-header">
+                    <h3><i class="fas fa-robot"></i> 多智能体分析</h3>
+                    <span class="agent-status-badge" id="agentSystemStatus">离线</span>
+                </div>
+                <div class="panel-content agent-panel-content">
+                    <div class="agent-controls">
+                        <button class="btn btn-primary btn-sm" onclick="runAnalysis()">
+                            <i class="fas fa-play"></i>
+                            <span>立即运行分析</span>
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="refreshAgentStats()">
+                            <i class="fas fa-sync"></i>
+                            <span>刷新统计</span>
+                        </button>
+                        <button class="btn btn-sm" id="autoTradingBtn" onclick="toggleAutoTrading()" style="background: #27ae60; color: white;">
+                            <i class="fas fa-power-off"></i>
+                            <span id="autoTradingText">自动交易: 开</span>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="resetRiskSystem()" title="紧急重置风控数据">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>重置风控</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 分析进度条 -->
+                    <div id="analysisProgress" style="display:none; margin: 15px 0;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <i class="fas fa-spinner fa-spin" style="color: #3498db;"></i>
+                            <span id="progressText" style="font-size: 14px; color: #666;">正在初始化...</span>
+                        </div>
+                        <div style="background: #e0e0e0; border-radius: 10px; height: 8px; overflow: hidden;">
+                            <div id="progressBar" style="background: linear-gradient(90deg, #3498db, #2ecc71); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-stats" id="agentStatsContainer" style="display:none;">
+                        <div class="stat-row">
+                            <div class="stat-item">
+                                <div class="stat-label">上次分析时间</div>
+                                <div class="stat-value" id="lastAnalysisTime">-</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">总分析次数</div>
+                                <div class="stat-value" id="totalAnalyses">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-item">
+                                <div class="stat-label">生成信号数</div>
+                                <div class="stat-value" id="tradesGenerated">0</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">系统状态</div>
+                                <div class="stat-value" id="systemInitialized">未初始化</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ℹ️ 无信号提示（移到 latest-decision 外面） -->
+                    <div class="no-signal-details" id="noSignalDetails" style="display:none; margin-top: 20px; padding: 25px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border-radius: 12px; border: 2px solid rgba(14, 165, 233, 0.5); box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1); width: 100%;">
+                        <h5 style="margin: 0 0 18px 0; color: #0ea5e9; font-size: 1.3rem; font-weight: 900; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 10px rgba(14, 165, 233, 0.5);">
+                            <i class="fas fa-info-circle" style="font-size: 1.5rem; filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.6));"></i> ℹ️ 无明确交易信号
+                        </h5>
+                        <div style="background: rgba(17, 24, 39, 0.8); padding: 20px; border-radius: 8px; border: 1px solid rgba(14, 165, 233, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                <i class="fas fa-search" style="color: #0ea5e9; font-size: 1.2rem; margin-top: 2px;"></i>
+                                <div style="flex: 1;">
+                                    <strong style="color: #93c5fd; font-size: 1rem; display: block; margin-bottom: 8px;">分析结果：</strong>
+                                    <span id="noSignalReason" style="color: #bae6fd; font-size: 1.1rem; font-weight: 600; line-height: 1.6;">多智能体系统未检测到明确的交易机会</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(14, 165, 233, 0.2);">
+                                <strong style="color: #9ca3af; font-size: 0.9rem;">可能原因：</strong>
+                                <ul id="noSignalCauses" style="color: #d1d5db; font-size: 0.95rem; margin-top: 8px; line-height: 1.8; padding-left: 20px;">
+                                    <li>市场处于震荡期，趋势不明确</li>
+                                    <li>技术指标信号冲突（如 MA 和 RSI 指向不同方向）</li>
+                                    <li>置信度未达到阈值（< 50%）</li>
+                                    <li>周末休市或市场流动性不足</li>
+                                </ul>
+                            </div>
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(14, 165, 233, 0.2);">
+                                <strong style="color: #9ca3af; font-size: 0.9rem;">建议操作：</strong>
+                                <span id="noSignalSuggestion" style="color: #d1d5db; font-size: 0.95rem; display: block; margin-top: 5px; line-height: 1.5;">保持观望，等待更明确的信号。可以查看各 Agent 的详细分析了解具体原因。</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Latest Decision Display -->
+                    <div class="latest-decision" id="latestDecisionContainer" style="display:none;">
+                        <h4 class="decision-title">
+                            <i class="fas fa-bullseye"></i> 最新决策结果
+                        </h4>
+                        <div class="decision-content">
+                            <div class="decision-main">
+                                <div class="decision-indicator" id="decisionIndicator">HOLD</div>
+                                <div class="decision-details">
+                                    <div class="detail-row">
+                                        <span class="detail-label">置信度:</span>
+                                        <span class="detail-value" id="decisionConfidence">0%</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">建议仓位:</span>
+                                        <span class="detail-value" id="decisionPosition">0.00手</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">同意 Agent:</span>
+                                        <span class="detail-value" id="agreementCount">0</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">反对 Agent:</span>
+                                        <span class="detail-value" id="disagreementCount">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="decision-reasoning" id="decisionReasoning">
+                                <strong>推理:</strong> <span id="reasoningText">-</span>
+                            </div>
+                            
+                            <!-- LLM分析师团队报告 -->
+                            <div id="analystTeamReport" style="display:none; margin-top: 15px; padding: 15px; background: rgba(99, 102, 241, 0.1); border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.3);">
+                                <h5 style="margin: 0 0 10px 0; color: #818cf8; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-brain"></i> 🧠 LLM分析师团队报告
+                                </h5>
+                                <div id="analystTeamContent" style="max-height: 300px; overflow-y: auto; font-size: 0.9rem; line-height: 1.6;"></div>
+                            </div>
+                            
+                            <!-- 交易计划详情 -->
+                            <div id="tradePlanContainer" style="display:none; margin-top: 15px;"></div>
+                            
+                            <!-- 交易执行详情 -->
+                            <!-- 🎯 订单执行详情提示 -->
+                            <div class="trade-execution-details" id="tradeExecutionDetails" style="display:none; margin-top: 20px; padding: 25px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 12px; border: 2px solid rgba(16, 185, 129, 0.5); box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);">
+                                <h5 style="margin: 0 0 18px 0; color: #10b981; font-size: 1.3rem; font-weight: 900; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);">
+                                    <i class="fas fa-check-circle" style="font-size: 1.5rem; filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));"></i> ✅ 订单已成功执行
+                                </h5>
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; font-size: 1rem;">
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">入场价格:</strong> <span id="entryPrice" style="color: #10b981; font-weight: 900; font-size: 1.4rem; display: block; margin-top: 5px;">-</span>
+                                    </div>
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">止损价格:</strong> <span id="slPrice" style="color: #ef4444; font-weight: 900; font-size: 1.4rem; display: block; margin-top: 5px;">-</span>
+                                    </div>
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">止盈价格:</strong> <span id="tpPrice" style="color: #22c55e; font-weight: 900; font-size: 1.4rem; display: block; margin-top: 5px;">-</span>
+                                    </div>
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">订单号:</strong> <span id="orderTicket" style="color: #3b82f6; font-weight: 900; font-size: 1.4rem; display: block; margin-top: 5px;">-</span>
+                                    </div>
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">风险收益比:</strong> <span id="riskRewardRatio" style="color: #f59e0b; font-weight: 900; font-size: 1.4rem; display: block; margin-top: 5px;">1:2</span>
+                                    </div>
+                                    <div style="background: rgba(17, 24, 39, 0.8); padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(156, 163, 175, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">执行时间:</strong> <span id="executionTime" style="color: #d1d5db; font-weight: 900; font-size: 1.2rem; display: block; margin-top: 5px;">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- ⚠️ 订单未执行提示（新增） -->
+                            <div class="trade-failure-details" id="tradeFailureDetails" style="display:none; margin-top: 20px; padding: 25px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%); border-radius: 12px; border: 2px solid rgba(239, 68, 68, 0.5); box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);">
+                                <h5 style="margin: 0 0 18px 0; color: #ef4444; font-size: 1.3rem; font-weight: 900; display: flex; align-items: center; gap: 10px; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);">
+                                    <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));"></i> ⚠️ 订单未执行
+                                </h5>
+                                <div style="background: rgba(17, 24, 39, 0.8); padding: 20px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);">
+                                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                        <i class="fas fa-info-circle" style="color: #f59e0b; font-size: 1.2rem; margin-top: 2px;"></i>
+                                        <div style="flex: 1;">
+                                            <strong style="color: #f59e0b; font-size: 1rem; display: block; margin-bottom: 8px;">未执行原因：</strong>
+                                            <span id="failureReason" style="color: #fca5a5; font-size: 1.1rem; font-weight: 600; line-height: 1.6;">-</span>
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(239, 68, 68, 0.2);">
+                                        <strong style="color: #9ca3af; font-size: 0.9rem;">建议操作：</strong>
+                                        <span id="failureSuggestion" style="color: #d1d5db; font-size: 0.95rem; display: block; margin-top: 5px; line-height: 1.5;">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Individual Agent Status -->
+                    <div class="agent-grid" id="agentGridContainer">
+                        <!-- 由 JS 动态填充 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ Self-Improving Agent 面板 -->
+            <div class="panel self-improving-panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-brain"></i> Self-Improving Agent - 自我改进系统</h3>
+                    <span class="status-badge" id="selfImprovingStatus" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);">未激活</span>
+                </div>
+                <div class="panel-body">
+                    <!-- 控制面板 -->
+                    <div class="control-buttons" style="display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="loadSelfImprovingReport()" style="background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%); border: none; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-chart-line"></i> 加载综合报告
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="refreshStrategyLibrary()" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); border: none; box-shadow: 0 4px 12px rgba(100, 116, 139, 0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-sync"></i> 刷新策略库
+                        </button>
+                        <button class="btn btn-sm" onclick="exportKnowledge()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-download"></i> 导出知识
+                        </button>
+                        <button class="btn btn-sm" onclick="importKnowledge()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-upload"></i> 导入知识
+                        </button>
+                    </div>
+
+                    <!-- Phase 4: 策略库管理 -->
+                    <div class="section-card">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-book" style="color: #fbbf24; font-size: 1.2rem;"></i> 策略库管理 (Phase 4)
+                        </h4>
+                        <div id="strategyLibraryContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                            <!-- 动态填充策略卡片 -->
+                            <div class="empty-state" style="grid-column: 1/-1; padding: 50px; text-align: center; color: #94a3b8; background: rgba(14, 165, 233, 0.03); border-radius: 12px; border: 2px dashed rgba(14, 165, 233, 0.2);">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 2.5rem; margin-bottom: 15px; color: #0ea5e9;"></i>
+                                <p style="font-size: 1rem; margin: 0;">加载中...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 4: 市场状态监控 -->
+                    <div class="section-card" style="margin-top: 20px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-globe" style="color: #fbbf24; font-size: 1.2rem;"></i> 市场状态监控 (Phase 4)
+                        </h4>
+                        
+                        <!-- 市场状态和策略显示 -->
+                        <div id="marketRegimeContainer" style="display: grid; grid-template-columns: 1fr 3fr; gap: 15px; margin-bottom: 20px;">
+                            <!-- 动态填充市场状态 -->
+                            <div class="stat-card" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; min-height: 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                                <div style="font-size: 1.0rem; color: #94a3b8; margin-bottom: 12px; font-weight: 600; letter-spacing: 1.5px;">当前市场状态</div>
+                                <div id="currentMarketRegime" style="font-size: 1.7rem; font-weight: bold; text-align: center; line-height: 1.3;">--</div>
+                            </div>
+                            
+                            <!-- 当前使用策略（横向展示4个板块） -->
+                            <div class="stat-card" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(236, 72, 153, 0.08) 100%); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; min-height: 100px;">
+                                <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; font-weight: 500;">当前使用策略</div>
+                                <div id="currentActiveStrategy" style="font-size: 1.3rem; font-weight: bold; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">--</div>
+                                
+                                <!-- 🆕 策略详情横向展示容器 -->
+                                <div id="currentStrategyDetails" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 🆕 ADX/ATR 技术指标图表 -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                            <!-- ADX 趋势强度图表 -->
+                            <div class="chart-container" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); height: 280px; display: flex; flex-direction: column;">
+                                <h5 style="color: #0ea5e9; margin: 0 0 10px 0; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                    <i class="fas fa-chart-line"></i> ADX 趋势强度
+                                </h5>
+                                <div style="flex: 1; min-height: 0; position: relative;">
+                                    <canvas id="adxChart"></canvas>
+                                </div>
+                                <div style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.8rem; color: #94a3b8; flex-shrink: 0;">
+                                    <span><i class="fas fa-info-circle"></i> ADX > 25 = 强趋势</span>
+                                    <span id="currentAdxValue">当前: --</span>
+                                </div>
+                            </div>
+
+                            <!-- ATR 波动率图表 -->
+                            <div class="chart-container" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(217, 119, 6, 0.05) 100%); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); height: 280px; display: flex; flex-direction: column;">
+                                <h5 style="color: #f59e0b; margin: 0 0 10px 0; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                    <i class="fas fa-wave-square"></i> ATR 波动率
+                                </h5>
+                                <div style="flex: 1; min-height: 0; position: relative;">
+                                    <canvas id="atrChart"></canvas>
+                                </div>
+                                <div style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.8rem; color: #94a3b8; flex-shrink: 0;">
+                                    <span><i class="fas fa-info-circle"></i> ATR% > 1.0% = 高波动</span>
+                                    <span id="currentAtrValue">当前: --</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 技术指标说明 -->
+                        <div style="margin-top: 15px; padding: 15px; background: rgba(14, 165, 233, 0.03); border-radius: 10px; border: 1px solid rgba(14, 165, 233, 0.1); font-size: 0.85rem; color: #94a3b8;">
+                            <strong style="color: #0ea5e9;"><i class="fas fa-lightbulb"></i> 提示：</strong>
+                            ADX 衡量趋势强度（0-100），ATR 衡量价格波动幅度。这些指标帮助系统自动识别市场状态并选择最优策略。
+                        </div>
+                    </div>
+
+                    <!-- Phase 4: 学习指标仪表盘 -->
+                    <div class="section-card" style="margin-top: 20px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-tachometer-alt" style="color: #fbbf24; font-size: 1.2rem;"></i> 学习指标仪表盘 (Phase 4)
+                        </h4>
+                        <div id="learningMetricsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+                            <!-- 动态填充学习指标 -->
+                            <div class="metric-card" style="text-align: center; padding: 22px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%); border-radius: 12px; border: 1px solid rgba(14, 165, 233, 0.15); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transition: all 0.3s ease;">
+                                <div style="font-size: 2.2rem; font-weight: bold; background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="totalLearningCycles">0</div>
+                                <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px; font-weight: 500;">总学习周期</div>
+                            </div>
+                            <div class="metric-card" style="text-align: center; padding: 22px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(5, 150, 105, 0.06) 100%); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.15); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transition: all 0.3s ease;">
+                                <div style="font-size: 2.2rem; font-weight: bold; background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="successfulAdaptations">0</div>
+                                <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px; font-weight: 500;">成功适应</div>
+                            </div>
+                            <div class="metric-card" style="text-align: center; padding: 22px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.06) 0%, rgba(220, 38, 38, 0.06) 100%); border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.15); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transition: all 0.3s ease;">
+                                <div style="font-size: 2.2rem; font-weight: bold; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="failedAdaptations">0</div>
+                                <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px; font-weight: 500;">失败适应</div>
+                            </div>
+                            <div class="metric-card" style="text-align: center; padding: 22px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.06) 0%, rgba(217, 119, 6, 0.06) 100%); border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.15); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transition: all 0.3s ease;">
+                                <div style="font-size: 2.2rem; font-weight: bold; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="avgAdaptationTime">0s</div>
+                                <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px; font-weight: 500;">平均适应时间</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 & 3: 优化统计 -->
+                    <div class="section-card" style="margin-top: 20px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-cogs" style="color: #fbbf24; font-size: 1.2rem;"></i> 优化统计 (Phase 2 & 3)
+                        </h4>
+                        <div id="optimizationStatsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="stat-item" style="padding: 18px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%); border-radius: 10px; border: 1px solid rgba(14, 165, 233, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
+                                <div style="font-size: 0.9rem; color: #94a3b8; font-weight: 500;">总优化次数</div>
+                                <div style="font-size: 2rem; font-weight: bold; background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="totalOptimizations">0</div>
+                            </div>
+                            <div class="stat-item" style="padding: 18px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(5, 150, 105, 0.06) 100%); border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
+                                <div style="font-size: 0.9rem; color: #94a3b8; font-weight: 500;">A/B测试次数</div>
+                                <div style="font-size: 2rem; font-weight: bold; background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="abTestCount">0</div>
+                            </div>
+                            <div class="stat-item" style="padding: 18px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(236, 72, 153, 0.06) 100%); border-radius: 10px; border: 1px solid rgba(139, 92, 246, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
+                                <div style="font-size: 0.9rem; color: #94a3b8; font-weight: 500;">回滚次数</div>
+                                <div style="font-size: 2rem; font-weight: bold; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="rollbackCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 4: 进化日志时间轴 -->
+                    <div class="section-card" style="margin-top: 20px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-history" style="color: #fbbf24; font-size: 1.2rem;"></i> 进化日志时间轴 (Phase 4)
+                        </h4>
+                        <div id="evolutionLogContainer" style="max-height: 400px; overflow-y: auto; padding: 15px; background: rgba(14, 165, 233, 0.03); border-radius: 12px; border: 1px solid rgba(14, 165, 233, 0.1);">
+                            <!-- 动态填充进化日志 -->
+                            <div class="empty-state" style="padding: 50px; text-align: center; color: #94a3b8;">
+                                <i class="fas fa-inbox" style="font-size: 2.5rem; margin-bottom: 15px; color: #64748b;"></i>
+                                <p style="font-size: 1rem; margin: 0;">暂无进化日志</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2: 知识库摘要 -->
+                    <div class="section-card" style="margin-top: 20px;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--border-gold);">
+                            <i class="fas fa-database" style="color: #fbbf24; font-size: 1.2rem;"></i> 知识库摘要 (Phase 2)
+                        </h4>
+                        <div id="knowledgeBaseContainer" style="padding: 20px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); border-radius: 12px; border: 1px solid rgba(14, 165, 233, 0.15); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px;">
+                                <div style="text-align: center; padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 10px; border: 1px solid rgba(14, 165, 233, 0.1);">
+                                    <div style="font-size: 0.9rem; color: #94a3b8; font-weight: 500; margin-bottom: 8px;">知识类别数</div>
+                                    <div style="font-size: 1.8rem; font-weight: bold; background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="knowledgeCategories">0</div>
+                                </div>
+                                <div style="text-align: center; padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 10px; border: 1px solid rgba(139, 92, 246, 0.1);">
+                                    <div style="font-size: 0.9rem; color: #94a3b8; font-weight: 500; margin-bottom: 8px;">知识条目总数</div>
+                                    <div style="font-size: 1.8rem; font-weight: bold; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" id="knowledgeEntries">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-container">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-chart-candlestick"></i> XAUUSD 价格走势 (H4)</h3>
+                            <div class="chart-controls">
+                                <button class="btn-sm" onclick="updateChart('M5')">M5</button>
+                                <button class="btn-sm" onclick="updateChart('H1')">H1</button>
+                                <button class="btn-sm active" onclick="updateChart('H4')">H4</button>
+                                <button class="btn-sm" onclick="updateChart('D1')">D1</button>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-chart-pie"></i> 权益曲线</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="equityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Positions and Trades -->
+            <div class="data-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-briefcase"></i> 当前持仓</h3>
+                        <button class="btn-sm btn-danger" onclick="closeAllPositions()">
+                            <i class="fas fa-times-circle"></i> 全部平仓
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>票号</th>
+                                        <th>品种</th>
+                                        <th>方向</th>
+                                        <th>手数</th>
+                                        <th>入场价</th>
+                                        <th>当前价</th>
+                                        <th>止损</th>
+                                        <th>止盈</th>
+                                        <th>盈亏 ($)</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="positionsTableBody">
+                                    <tr>
+                                        <td colspan="10" class="empty-state">暂无持仓</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-history"></i> 今日交易记录</h3>
+                        <button class="btn-sm" onclick="exportTrades()">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>品种</th>
+                                        <th>方向</th>
+                                        <th>手数</th>
+                                        <th>入场价</th>
+                                        <th>止损/止盈</th>
+                                        <th>订单类型</th>
+                                        <th>票号</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tradesTableBody">
+                                    <tr>
+                                        <td colspan="8" class="empty-state">暂无交易记录</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-terminal"></i> 系统日志</h3>
+                    <div class="log-controls">
+                        <select id="logLevelFilter">
+                            <option value="ALL">全部</option>
+                            <option value="INFO">信息</option>
+                            <option value="WARNING">警告</option>
+                            <option value="ERROR">错误</option>
+                        </select>
+                        <button class="btn-sm" onclick="clearLogs()">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="log-container" id="logContainer">
+                        <div class="log-entry info">
+                            <span class="log-time">[10:00:00]</span>
+                            <span class="log-level INFO">INFO</span>
+                            <span class="log-message">系统初始化完成</span>
+                        </div>
+                        <div class="log-entry info">
+                            <span class="log-time">[10:00:01]</span>
+                            <span class="log-level INFO">INFO</span>
+                            <span class="log-message">MT5 连接成功</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto Trading Log -->
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-robot"></i> 自动交易日志</h3>
+                    <button class="btn-sm" onclick="refreshTradeLog()">
+                        <i class="fas fa-sync"></i> 刷新
+                    </button>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>操作</th>
+                                    <th>品种</th>
+                                    <th>手数</th>
+                                    <th>价格</th>
+                                    <th>止损</th>
+                                    <th>止盈</th>
+                                    <th>置信度</th>
+                                    <th>订单号</th>
+                                </tr>
+                            </thead>
+                            <tbody id="autoTradeLogBody">
+                                <tr>
+                                    <td colspan="9" class="empty-state">暂无自动交易记录</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">确认操作</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-danger" id="modalConfirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/optimization-integration.js?v=1.0"></script>
+    <script src="js/app.js?v=6.1"></script>
+</body>
+</html>
