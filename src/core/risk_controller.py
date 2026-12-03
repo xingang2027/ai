@@ -324,7 +324,35 @@ class DailyRiskController:
             return False, (f"日内最大亏损保护已触发（阈值：-{self.max_daily_loss_percent:.2%}），"
                           f"暂停交易至次日06:00重置")
         
-        # 1. 检查基本交易权限
+        # 1. 🎯 V2.0: 连续亏损保护（独立闸门，必须先于通用状态判定）
+        #    判定依据是计数本身，而非 trading_paused_until 这一事件副作用，
+        #    确保状态由持久化恢复、或计数被外部维护时仍能拦截。
+        if self.cl_enabled:
+            paused_until = self.state.get('trading_paused_until')
+            losses = self.state.get('consecutive_losses', 0)
+
+            if paused_until:
+                if datetime.now() < paused_until:
+                    hours = (paused_until - datetime.now()).total_seconds() / 3600
+                    return False, (f"Trading paused due to consecutive_losses "
+                                   f"({losses} losses, {hours:.1f}h remaining)")
+                # 暂停期结束，恢复交易
+                self.state['trading_paused_until'] = None
+                self.state['trading_allowed'] = True
+                self.state['consecutive_losses'] = 0
+                self.risk_per_trade = self.state.get('original_risk_per_trade', self.risk_per_trade)
+                logger.info("✅ 连续亏损暂停期结束，恢复交易")
+            elif losses >= self.pause_trading_after:
+                # 计数已达阈值但缺少暂停时间戳（重启恢复/状态被重建）：补登并拦截
+                pause_until = datetime.now() + timedelta(hours=self.pause_duration_hours)
+                self.state['trading_paused_until'] = pause_until
+                self.state['trading_allowed'] = False
+                logger.error(f"🚫 连续亏损 {losses} 次已达阈值 {self.pause_trading_after}，"
+                             f"补登暂停至 {pause_until.strftime('%Y-%m-%d %H:%M')}")
+                return False, (f"Trading paused due to consecutive_losses "
+                               f"({losses} losses, {self.pause_duration_hours}h)")
+
+        # 2. 检查基本交易权限
         if not self.state['trading_allowed']:
             return False, "Trading disabled by risk control"
         
@@ -340,21 +368,6 @@ class DailyRiskController:
         if self.risk_level == RiskLevel.WARNING:
             logger.warning("⚠️ 处于预警状态，建议降低仓位")
             return True, "WARNING - Reduce position recommended"
-        
-        # 🎯 V2.0: 5. 检查连续亏损保护
-        if self.cl_enabled and self.state.get('trading_paused_until'):
-            if datetime.now() < self.state['trading_paused_until']:
-                remaining = self.state['trading_paused_until'] - datetime.now()
-                hours = remaining.total_seconds() / 3600
-                return False, f"Trading paused due to consecutive losses ({hours:.1f}h remaining)"
-            else:
-                # 暂停期结束，恢复交易
-                self.state['trading_paused_until'] = None
-                self.state['trading_allowed'] = True
-                self.state['consecutive_losses'] = 0
-                # 恢复原始风险比例
-                self.risk_per_trade = self.state.get('original_risk_per_trade', self.risk_per_trade)
-                logger.info("✅ 连续亏损暂停期结束，恢复交易")
         
         return True, "OK"
     
@@ -479,16 +492,38 @@ class DailyRiskController:
         """
         if new_initial_capital:
             self.initial_capital = new_initial_capital
-        
+
+        # 🎯 修复: 原实现整体替换 self.state，丢掉了 consecutive_losses /
+        #    trading_paused_until / original_risk_per_trade，导致后续记录亏损
+        #    触发 KeyError，且暂停状态被静默解除。此处改为保留这些键的合并式重建。
+        preserved = {
+            'consecutive_losses': self.state.get('consecutive_losses', 0),
+            'last_loss_time': self.state.get('last_loss_time'),
+            'trading_paused_until': self.state.get('trading_paused_until'),
+            'original_risk_per_trade': self.state.get('original_risk_per_trade', self.risk_per_trade),
+        }
+        last_reset_date = self.state.get('last_reset_date')
+
         self.state = {
             'daily_pnl': 0.0,
+            'daily_pnl_amount': 0.0,
             'peak_equity': self.initial_capital,
+            'today_start_equity': None,
+            'today_peak_equity': None,
             'current_drawdown': 0.0,
             'trade_count': 0,
             'trading_allowed': True,
             'start_time': datetime.now(),
+            'last_equity_update': datetime.now(),
+            'last_reset_date': last_reset_date,
         }
-        
+        self.state.update(preserved)
+
+        # 若仍处于连续亏损暂停期内，重置不得解除禁交易状态
+        paused_until = self.state.get('trading_paused_until')
+        if paused_until and datetime.now() < paused_until:
+            self.state['trading_allowed'] = False
+
         self.risk_level = RiskLevel.NORMAL
         logger.info("✅ 日内风控状态已重置")
 
